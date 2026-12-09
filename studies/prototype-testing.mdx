@@ -64,6 +64,7 @@ A directly embedded web app is opaque to Versive — clicks and navigation insid
 
 ## Troubleshooting
 
-- **Blank or stuck panel** — after ~15 seconds participants get an **Open in a new tab** fallback. Usually means the deployment is slow, was taken down, or is login-walled — recheck the builder preview.
+- **Blank or stuck panel** — after ~15 seconds participants get an **Open in a new tab** fallback. Usually means the deployment is slow, was taken down, or is login-walled — recheck the builder preview. On a task with a [signed launch token](/studies/signed-launch-tokens), the new tab gets a fresh token.
+- **Prototype behind your own login** — use a [signed launch token](/studies/signed-launch-tokens) so only participants who reach the task in a live study get in.
 - **App loads but misbehaves** — prototypes that rely on popup-based sign-in or third-party cookies can act up inside an embed. Test your specific app in the preview; if it needs a real tab, turn off the embed toggle to use the new-tab flow.
 - **Site shows the virtual browser instead of embedding** — only the domains in the table above embed directly; everything else intentionally routes through the virtual browser.

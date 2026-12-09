@@ -9,6 +9,17 @@ The AI interviewer is the conversational moderator that runs your study: it asks
 The AI Interviewer tab is hidden for studies using the **Survey** engine, since surveys don't have conversational questions.
 </Callout>
 
+## Participants know they talk with an AI
+
+When a study uses the AI interviewer, the participant's welcome screen shows this note under your welcome message: "This study uses an AI interviewer. You'll be talking with an AI, not a person."
+
+- A study uses the AI interviewer when it has an AI Question, an Exploratory question, or a closed question with the [AI follow-up](/studies/question-types#ai-follow-ups-on-closed-questions) on. A question in only one [split test](/studies/split-tests) arm counts too.
+- It's on by default. To turn it off, open **Settings → General** and switch off **Tell participants they're talking with an AI** (surveys don't have this switch). It also turns off with `showAIDisclosure: false` in the study config, the Assistant, or `show_ai_disclosure` in MCP.
+- The note is not part of the welcome message, so editing or clearing the message doesn't remove it.
+- It shows in text, video, and voice studies, in the language the participant picks. When a voice study's welcome screen already says the participant will talk out loud with an AI interviewer, that line takes the note's place, so the screen says it once.
+- When the participant starts the study, Versive keeps the time on the interview. It's stored only when the welcome screen said the participant talks with an AI and the study still shows the note at that moment: if the note is turned off, or the study's last AI question is removed, between the participant opening the page and pressing start, no time is stored.
+- The study editor's preview shows the note too.
+
 ## Interviewer mode
 
 Find it under **Advanced settings** on the AI Interviewer tab.
@@ -40,13 +51,13 @@ After each completed live interview, Versive extracts small observations — eme
 Good to know:
 
 - Off by default; toggle it in **Settings → Memory**. The same tab shows what the interviewer has learned so far, grouped by question, to members who can see the study's results.
-- **What should the memory focus on?** (up to 300 characters) — optional. Steers what gets remembered from each completed interview. It applies to interviews completed after you save, for example "Capture price sensitivity and the reasons behind it; ignore feedback about the app."
-- **Any rules for using it in interviews?** (up to 300 characters) — optional. Added to the interviewer's memory briefing. It applies to live interviews as soon as you save, for example "Don't bring up competitors from memory unless the participant mentions them first."
+- **Focus** (under **Customize memory**, up to 300 characters) — optional. Steers what gets remembered from each completed interview. It applies to interviews completed after you save, for example "Capture price sensitivity and the reasons behind it; ignore feedback about the app."
+- **Rules** (under **Customize memory**, up to 300 characters) — optional. Added to the interviewer's memory briefing. It applies to live interviews as soon as you save, for example "Don't bring up competitors from memory unless the participant mentions them first."
 - Only completed live interviews contribute — simulated interviews don't feed memory.
 - Findings are treated carefully: a pattern needs multiple independent confirmations before the interviewer treats it as established, and when participants disagree, the interviewer probes to resolve the disagreement rather than assuming.
 - The interviewer never reveals or attributes what earlier participants said — memory shapes which questions get asked, not what gets shared.
 - In a folder with a [transcript retention policy](/platform/folders-and-permissions#interview-data-retention), what memory learned from an interview is deleted along with its transcript.
-- Memory can also be set through the API: `enableMemory`, `memoryFocus`, and `memoryUsageRules` in the study `config` ([Create study](/api-reference/studies/create-study), [Update study](/api-reference/studies/update-study)).
+- Memory can also be set through the API: `enableMemory`, `memoryFocus`, and `memoryUsageRules` in the study `config` ([Create study](/api-reference/studies/create-study), [Update study](/api-reference/studies/update-study)). To read what it has learned, use [Get study memory](/api-reference/studies/get-study-memory), or receive it after every update with the `study.memory_updated` [webhook](/api-reference/webhooks).
 
 ## Question rephrasing
 

@@ -52,7 +52,9 @@ Good to know:
 
 Invite specific people and track them individually. Each participant gets a personal link (`…?vid=<token>`).
 
-- **Add participants** by uploading a CSV, entering them manually, or importing from your [Audience](/studies/recruiting-participants#your-audience).
+Owners, members with Full access, and Editors can use **Send**. Editors can update contact details and pause or cancel links while the invitation is pending. Editing a participant record after the participant starts requires Owner or Full access on the study. If your study role is **Editor (no results access)**, you can create links, edit contacts, and email people who have yet to start. You can also pause, resume, or cancel those links. Once a participant starts, their link and individual reminder schedule disappear from your Send tab.
+
+- **Add participants** by uploading a CSV, entering them manually, or importing from your [Audience](/studies/recruiting-participants#your-audience). To match links back to a panel, include a CSV column such as `panel_id`. The participant export includes that value alongside the issued personal link. Versive reserves `vid` for the link token.
 - **Compose emails** in the built-in editor with **merge fields** (name, custom metadata, and the participant's personal interview link), reusable [email templates](/platform/templates#email-templates), and a preview.
 - **Track delivery** per recipient: delivered, opened, bounced, failed, or spam complaint — plus complete/incomplete study status.
 - **Suppression is automatic**: unsubscribed and bounced contacts are skipped, and every email includes one-click unsubscribe.
@@ -83,7 +85,7 @@ The **Preview** button in the study editor opens your published study the way a 
 
 A bar at the top of the preview helps you test long studies:
 
-- **Jump to question** starts the preview at any question. Questions are listed in the order of the editor's sidebar, with the same numbers (Q1 is the first question). Questions with display conditions are marked *(conditional)*.
+- **Jump to question** starts the preview at any question. Questions are listed in the order of the editor's sidebar, with the same numbers (Q1 is the first question). Questions inside a Randomizer are listed under the Randomizer's name and arm, and jumping to one opens the preview in that arm. The names show when you're signed in to the study's workspace; otherwise the list names them by position, such as "1st Randomizer · 2nd arm". Questions with display conditions are marked *(conditional)*.
 - **Place bookmark** remembers the question you are on. After you edit and publish the study, **Go to bookmark** brings you back to it. If you deleted or re-created that question, the preview says so and opens the question now at the same number. Bookmarks are saved in your browser, one per study.
 - **Restart** starts the preview over from the welcome screen.
 
@@ -101,7 +103,7 @@ Before launching to real people, run **simulated interviews** with [AI personas]
 
 - Pick personas and an execution count per persona (up to 10 runs per persona, 100 simulations per batch).
 - Conversational questions are simulated for real: AI Question and Exploratory questions run as full multi-turn conversations, so you can see how the interviewer probes before real participants do.
-- Simulated responses appear in your Results tab, clearly marked as simulations, and can be included in or excluded from insights.
+- Simulated responses appear in your Results tab, clearly marked as simulations. Results leaves them out by default: **Go to Results** on the Simulate tab opens a view that includes them and the simulations still running, and elsewhere you can turn on **Include responses from AI users?** in the filters. They can be included in or excluded from insights the same way.
 - Simulations consume AI credits like real completions (two per simulation on a Realtime study; survey studies use survey credits), so they are available on plans with AI credits. The Simulate tab counts the credits a run needs before you start it.
 
 <Callout icon="info-circle" color="#71717a">

@@ -1,0 +1,54 @@
+---
+title: "Verify launch token"
+api: "POST /launch-tokens/verify"
+description: "Whether a signed launch token is active, with its study ID, session ID and expiry"
+---
+
+Checks a [signed launch token](/studies/signed-launch-tokens) your website received from a Website Task. A token is active only the first time it is verified, before it expires, while its study is published, and for the organization that owns the study. Every other call, including a second call for the same token, returns only `{"active": false}`.
+
+A call for a token that Versive signed and recorded adds a row to that study's [token log](/studies/signed-launch-tokens#token-log). A malformed token, a token with a bad signature, and a token Versive has no record of get `{"active": false}` and no row in any token log.
+
+The endpoint does not check the audience. Let your website in only when `active` is `true` and `aud` is your website's audience: another website of your organization may have received the token.
+
+Use your organization's API key. MCP access tokens are refused with `403`. Call the API that signed the token: the token's `iss` claim.
+
+Each API key can make 600 calls per minute, counted across all of Versive's servers; over that, the endpoint answers `429` with a `Retry-After` header in seconds.
+
+<ParamField body="token" type="string" required>The token, exactly as your website received it (at most 4,096 characters).</ParamField>
+
+### Response
+
+<ResponseField name="active" type="boolean">`true` for the first verification of an active token. When `false`, no other field is returned.</ResponseField>
+<ResponseField name="study_id" type="string">The study ID.</ResponseField>
+<ResponseField name="session_id" type="string">The interview ID. Only this endpoint returns it: the token does not hold it.</ResponseField>
+<ResponseField name="sub" type="string">The pseudonymous participant ID.</ResponseField>
+<ResponseField name="aud" type="string">The audience set on the Website Task. Check that it is your website's audience.</ResponseField>
+<ResponseField name="jti" type="string">The token ID.</ResponseField>
+<ResponseField name="exp" type="integer">When the token expires, in seconds since 1970-01-01 UTC.</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.getversive.com/api/v1/launch-tokens/verify \
+  -H "Authorization: Bearer $VERSIVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"token": "eyJhbGciOiJFUzI1NiIs..."}'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 (active)
+{
+  "active": true,
+  "study_id": "9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b",
+  "session_id": "3f1c2a9e-8d4b-4c7a-9e21-5b6d7c8e9f01",
+  "sub": "p_7d0dd0baa14d51de907cc09b3a4fa79b",
+  "aud": "https://prototypes.example.com",
+  "jti": "0a672ac6-7b12-4114-9102-cc02331b6288",
+  "exp": 1795115131
+}
+```
+
+```json 200 (inactive)
+{ "active": false }
+```
+</ResponseExample>

@@ -1,0 +1,81 @@
+---
+title: "List interviews"
+api: "GET /interviews"
+description: "List a study's interviews, a page at a time"
+---
+
+Returns a study's interviews, oldest first, a page at a time. Mock and archived interviews are never included.
+
+To copy responses into your own database, list each study's interviews (from [List studies](/api-reference/studies/list-studies)) and fetch each one with [Get interview](/api-reference/interviews/get-interview) for its transcript and per-question answers. To receive new completes as they happen, use the `interview.completed` [webhook](/api-reference/webhooks). For one CSV row per interview instead, use [Export study data](/api-reference/studies/export-study-data).
+
+<ParamField query="study_id" type="string" required>
+  The study whose interviews to list.
+</ParamField>
+<ParamField query="page" type="integer" default="0">
+  Zero-based page number.
+</ParamField>
+<ParamField query="page_size" type="integer" default="50">
+  Interviews per page, from 1 to 100.
+</ParamField>
+<ParamField query="status" type="string">
+  Return only interviews with this status: `closed` (complete), `in_progress`, `processing`, `screened_out`, `paused`, `canceled`, or `open` (a link nobody has started). Without it, the list holds `in_progress`, `processing`, and `closed` interviews.
+</ParamField>
+<ParamField query="include_simulations" type="boolean" default="true">
+  Include interviews taken by [simulated AI participants](/studies/launch-and-sharing#simulate-ai-test-participants). Set `false` to list real participants only.
+</ParamField>
+
+### Response
+
+<ResponseField name="items" type="object[]">
+  One summary per interview. Fetch the transcript and answers with [Get interview](/api-reference/interviews/get-interview).
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">The interview ID.</ResponseField>
+    <ResponseField name="title" type="string | null" />
+    <ResponseField name="status" type="string">See the `status` parameter.</ResponseField>
+    <ResponseField name="progress" type="integer">Completion progress.</ResponseField>
+    <ResponseField name="tags" type="array | null" />
+    <ResponseField name="metadata" type="object | null">
+      Metadata as stored with the interview, for example the [hidden fields](/studies/launch-and-sharing#hidden-fields--participant-tracking) on the participant's link, contact-list fields such as `email`, or what you sent when [creating the interview](/api-reference/interviews/create-interview).
+    </ResponseField>
+    <ResponseField name="created_at" type="string" />
+    <ResponseField name="is_simulation" type="boolean">Whether a simulated AI participant took the interview.</ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="total" type="integer">Interviews matching the filters, across all pages.</ResponseField>
+<ResponseField name="page" type="integer" />
+<ResponseField name="page_size" type="integer" />
+
+Keep requesting the next `page` until `(page + 1) * page_size` reaches `total`. Pages follow creation time, so an interview that finishes or is archived while you page can shift the rows after it: upsert by `id` and list again from page 0 on each sync, or take new completes from the webhook. To copy finished responses only, pass `status=closed`.
+
+The list can include interviews that Versive's AI interviewer didn't run, such as uploaded transcripts. [Get interview](/api-reference/interviews/get-interview) returns `403` for those, so skip them.
+
+A `status` outside the list above returns `400`. A study your key can't read, or one that doesn't exist, returns `403`.
+
+<RequestExample>
+```bash cURL
+curl "https://api.getversive.com/api/v1/interviews?study_id=9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b&status=closed&page=0&page_size=100" \
+  -H "Authorization: Bearer $VERSIVE_API_KEY"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "items": [
+    {
+      "id": "5c8e2f1a-7d4b-4e9c-a1f3-6b2d8c4e0a9f",
+      "title": null,
+      "status": "closed",
+      "progress": 100,
+      "tags": null,
+      "metadata": { "source": "newsletter" },
+      "created_at": "2026-11-03T14:12:09.481+00:00",
+      "is_simulation": false
+    }
+  ],
+  "total": 1,
+  "page": 0,
+  "page_size": 100
+}
+```
+</ResponseExample>

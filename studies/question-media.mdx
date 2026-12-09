@@ -84,6 +84,10 @@ Ask the assistant to put several files on one question ("show both images and th
 
 After an [Image Choice](/studies/question-types#image-choice) question, a later question can show only the picture the participant picked: choose **Add asset > The picture picked in question N**. The AI interviewer reads that picture's description. You set this in the study builder; the assistant and API can't set it.
 
+## Showing the current loop item's media
+
+Inside a [loop](/studies/logic#repeating-a-group-loops), choose **Add asset > The current loop item's media** to show each pass's own image or video: the item's media from your own list, or the option's picture when the loop repeats over an Image Choice question. A pass whose item has no media shows nothing there. The option appears only for questions inside a loop, counts toward the limit of 5 assets, and has no per-language variants. You set it in the study builder; the assistant and API can't set it.
+
 ## Per-language variants
 
 If your study runs in [multiple languages](/studies/languages), you can attach different media per language — German participants see the German screenshot while French participants see the French one. On a language tab, each asset of the default language shows as a slot: **Replace for this language** gives it a different file in that language, and an asset you don't replace shows the default-language file. The limit of 5 assets applies to what each language shows.

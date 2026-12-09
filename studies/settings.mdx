@@ -14,7 +14,9 @@ Study settings live in the settings panel on the study page, organized into tabs
 | Conversation mode | Text only, Text and voice, Voice only, Voice with preview, Video, or Voice to voice Realtime (a live spoken conversation on the realtime engine, 2 AI credits per completion). See [Conversation modes](/studies/overview#conversation-modes). |
 | Silence threshold | Voice to voice Realtime only: how long the AI waits after the participant stops speaking before replying (0.5–5 s, default 1.5 s). |
 | Require device | Any device, Desktop only, or Mobile only. |
+| Ask participants for consent before they start | Show a [consent page](/studies/consent-page) after the welcome message, where participants tick a box or type their full name. Each response keeps the answer, the time and the statement shown; participants who don't agree are screened out. Off by default. |
 | Display tutorial page to participant before they start | Show a [tutorial page](/studies/tutorial-page) with setup tips, and optional checks such as a microphone test, between the welcome message and the first question. Off by default. |
+| Tell participants they're talking with an AI | Show a note on the welcome page saying the participant talks with an AI, not a person, when the study has AI questions, exploratory questions or AI follow-ups. A voice study whose welcome page already says the participant will talk out loud with an AI interviewer (every voice mode except the standard voice conversation) shows that line in its place. On by default; not shown for surveys. See [the AI interviewer](/studies/ai-interviewer#participants-know-they-talk-with-an-ai). |
 | Record user screens | Desktop only. Choose **Browser tab** or **Full screen** recording permissions. |
 
 ### Advanced settings
@@ -133,11 +135,11 @@ To avoid restyling every study by hand, owners and admins can set a default logo
 
 Three fixed messages frame every study. Each is fully editable and translated along with your questions:
 
-- **Welcome message** — title, body, and call-to-action button text shown before the study starts.
+- **Welcome message** — title, body, and call-to-action button text shown before the study starts. In a study that uses the AI interviewer, a note under it tells participants they'll talk with an AI; editing the message doesn't remove it, and it can be turned off in General ([details](/studies/ai-interviewer#participants-know-they-talk-with-an-ai)).
 - **Thank-you message** — title, body, and an optional CTA link shown on completion.
 - **Screen-out message** — what disqualified participants see, with an optional CTA link.
 
-You can also add an optional [tutorial page](/studies/tutorial-page) between the welcome message and the first question.
+You can also add an optional [consent page](/studies/consent-page) right after the welcome message, and an optional [tutorial page](/studies/tutorial-page) before the first question.
 
 ## Notifications
 

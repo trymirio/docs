@@ -35,8 +35,8 @@ Each MCP request can contain up to 2 MiB of JSON. A tool call can include up to 
 | `review_study` | Check a study before you share it: estimated length, anything that stops participants from taking it, and methodology suggestions | `studies:read` |
 | `estimate_study_length` | Estimate how long a planned study will take before you build it, from the interview mode and the planned questions, with a per-question breakdown | `studies:read` |
 | `create_study` | Create a new study (requires an owner, admin, or creator organization role) | `studies:write` |
-| `edit_study_settings` | Edit title, description, status, mode (changing it moves a realtime study to the standard engine), quota (a total cap, or per-link-parameter buckets with a matching-value policy), pause URL (http(s), or a redirect template starting with a placeholder such as `{RLINK}`), access policy, branding (including the participant `primary_color`, `text_color` and `background_color`), study context, AI interviewer settings (guidelines, interview mode, question rephrasing, memory, keywords), participant ID parameter, support email, screen recording, required participant device, or languages | `studies:write` |
-| `edit_interview_message` | Edit the welcome, thank-you, or screen-out message, or the [tutorial page](/studies/tutorial-page) | `studies:write` |
+| `edit_study_settings` | Edit title, description, status, mode (changing it moves a realtime study to the standard engine), quota (a total cap, or per-link-parameter buckets with a matching-value policy), pause URL (http(s), or a redirect template starting with a placeholder such as `{RLINK}`), access policy, branding (including the participant `primary_color`, `text_color` and `background_color`), study context, AI interviewer settings (guidelines, interview mode, question rephrasing, memory, keywords, the welcome page's AI interviewer note), participant ID parameter, support email, screen recording, required participant device, or languages | `studies:write` |
+| `edit_interview_message` | Edit the welcome, thank-you, or screen-out message, the [tutorial page](/studies/tutorial-page), or the [consent page](/studies/consent-page) | `studies:write` |
 | `archive_study` | Archive a study — the only removal MCP offers; reversible in the dashboard | `studies:write` |
 | `import_study` | Turn a Qualtrics survey file into a new Survey study. Gives you a page to upload the file, returns a report of what carries over, and creates the study after you agree | `studies:write` |
 
@@ -70,11 +70,13 @@ For an Image Choice question, pass `choice_format: 'imageGrid'` and `option_imag
 
 | Tool | Description | Scope |
 | --- | --- | --- |
-| `list_question_groups` | Group hierarchy, order, and randomization settings | `studies:read` |
-| `add_question_group` | Create a top-level group, a subgroup (groups nest at most two levels) or a [page](/studies/question-types#several-questions-on-one-page), at the start or end or right after a given question, group or randomizer | `studies:write` |
-| `edit_question_group` | Rename a group, toggle child randomization, or turn it into a page or back | `studies:write` |
+| `list_question_groups` | Group hierarchy, order, randomization settings, and loops | `studies:read` |
+| `add_question_group` | Create a top-level group, a subgroup (groups nest at most two levels) or a [page](/studies/question-types#several-questions-on-one-page), at the start or end or right after a given question, group or randomizer, optionally as a loop | `studies:write` |
+| `edit_question_group` | Rename a group, toggle child randomization, turn it into a page or back, or set, change or remove its loop | `studies:write` |
 | `move_questions_to_group` | Move questions into a group or back to the top level | `studies:write` |
 | `remove_question_group` | Ungroup or delete a group (delete cascades to its questions) | `studies:write` |
+
+A [loop](/studies/logic#repeating-a-group-loops) repeats a group once per item. Pass `loop` with `source: 'question'`, the earlier Multiple Choice in `questionId` and `match` (`selected`, `notSelected` or `all`), or with `source: 'list'`, `fields: [{ key, name }]` and `items: [{ id, label, values }]` (1 to 30 items, `values` keyed by field). Both take `randomize` and `maxItems`. On `edit_question_group`, `loop` replaces the whole loop, so send each existing item with its `id` from `list_question_groups` (answers are stored by item), and `loop: null` stops the loop. Item media is set in the study builder. Questions inside the loop pipe in the item with `{{loop.label}}` or `{{loop.<key>}}`. A display rule outside a loop whose source is inside it takes `loop_item_match` (`any` or `all`).
 
 ### Randomizers
 
@@ -101,9 +103,14 @@ Randomizers are weighted split tests: each participant is routed to exactly one 
 | Tool | Description | Scope |
 | --- | --- | --- |
 | `list_interviews` | List interviews with status filters and each interview's metadata. Simulated interviews are included by default; set `include_simulations` to `false` to see real participants only | `interviews:read` |
-| `get_interview` | One interview with its question-and-answer conversation and metadata | `interviews:read` |
+| `get_interview` | One interview with its question-and-answer conversation, metadata, and [consent page](/studies/consent-page) answer | `interviews:read` |
 | `get_study_stats` | Completion funnel, drop-off by question, weekly trends, or per-question answer aggregates | `interviews:read` |
-| `export_study_data` | Interview responses as CSV — one row per interview, one column per question, a follow-up column for each question with an AI follow-up, plus a `metadata:<name>` column per metadata field | `interviews:read` |
+| `get_study_insights` | What the study's Insights page shows for a view: the saved summary, AI themes with verified quotes, and every question's numbers with their base and a 95% interval | `interviews:read` |
+| `query_study_data` | One question's numbers for any slice: filters with AND, OR and NOT on answers, hidden fields, Randomizer paths and interview fields, split by up to two dimensions, with tests against the rest | `interviews:read` |
+| `compare_groups` | Two groups on up to 10 measures: the difference, its interval, the test and its corrected p-value | `interviews:read` |
+| `start_insights_run` | Update a view's AI insights (themes, quotes, charts, then the summary) in the background; spends AI credits | `studies:write` |
+| `get_insights_run` | The status of an insights update | `interviews:read` |
+| `export_study_data` | Interview responses as CSV — one row per interview, one column per question (per item in a loop), a follow-up column for each question with an AI follow-up, a 1/0 column per AI theme, plus a `metadata:<name>` column per metadata field | `interviews:read` |
 | `get_interview_media` | One interview's participant audio, screen recordings, camera video, and uploaded files, each with a time-limited access link that opens the file (`null` for uploaded files when the organization turned off [uploaded file downloads](/platform/organizations-and-roles#uploaded-file-downloads)) | `media:read` |
 
 ### Recruiting panels
@@ -136,6 +143,20 @@ AI personas take your study the way a participant would, and their answers show 
 | `list_personas` | Your organization's saved AI personas | `interviews:write` |
 | `estimate_simulation_cost` | Credits a run needs, credits left, and the question types personas skip | `interviews:write` |
 | `simulate_study` | Run saved or described personas through a study | `interviews:write` |
+
+### Reels
+
+A [Reel](/studies/reels) is a short video of one study's results with clips from your participants. Your assistant can make one from an Insights theme (one clip per participant who raised it), from answers you pick, or from a short description that the Reel agent turns into slides, charts, and clips. Reels are built in the background: the assistant reads the Reel until it is ready. It can then do everything the Reel page does: move, remove, trim and add scenes, translate the captions, render the video, and turn the share link on and off. Making, editing and rendering a Reel is free while Reels are in Beta. The video shows participants' faces and voices, and a share link lets anyone with it watch the video. So before it renders a Reel or turns on its share link, Versive asks you to confirm in your AI app. If your app can't show that question, nothing happens and you render or share the Reel from its page in Versive. You need access to the study's results, an editing role to change a Reel, and a plan with AI credits. Every Reel tool needs the `interviews:read` scope, because a Reel shows what participants said.
+
+| Tool | Description | Scope |
+| --- | --- | --- |
+| `get_reel_sources` | A study's Insights themes and its participants' answers, to start a Reel from | `studies:read`, `interviews:read` |
+| `create_reel` | Make a Reel from a theme, picked answers, or a description | `studies:write`, `interviews:read` |
+| `get_reel` | A Reel's scenes, its counts line, whether it is ready, and its newest render | `studies:read`, `interviews:read` |
+| `edit_reel` | Move, remove, trim or add a Reel's scenes, or fix a clip's caption text, like the Reel page's editor | `studies:write`, `interviews:read` |
+| `set_reel_captions` | Translate a Reel's captions into a language, or show them as said | `studies:write`, `interviews:read` |
+| `render_reel` | Render a Reel to an MP4 (free while Reels are in Beta) | `studies:write`, `interviews:read` |
+| `share_reel` | Turn a Reel's public share link on or off | `studies:write`, `interviews:read` |
 
 ### Participant links & email invites
 

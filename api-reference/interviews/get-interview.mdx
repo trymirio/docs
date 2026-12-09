@@ -4,7 +4,7 @@ api: "GET /interviews/{id}"
 description: "Fetch an interview, including transcript and status"
 ---
 
-Fetches an interview created via the API.
+Fetches one interview from a study in your organization, however the participant started it: a link created with [Create interview](/api-reference/interviews/create-interview), the study's share link, or the embed SDK. Mock and archived interviews return `404`, and interviews Versive's AI interviewer didn't run, such as uploaded transcripts, return `403`. To find interview IDs, use [List interviews](/api-reference/interviews/list-interviews).
 
 <ParamField path="id" type="string" required>The interview ID.</ParamField>
 
@@ -35,6 +35,9 @@ Fetches an interview created via the API.
 <ResponseField name="is_mock" type="boolean">Whether this is a simulated interview.</ResponseField>
 <ResponseField name="is_archived" type="boolean" />
 <ResponseField name="created_at" type="string" />
+<ResponseField name="consent" type="object | null">
+  The [consent page](/studies/consent-page) answer, or `null` when the interview has none: `status` (`accepted` or `declined`), `answered_at`, `method` (`checkbox`, `typed_name`, or `simulation` for an AI participant), `statement` (the header and statement shown, in the participant's language), and `signature` (the typed full name). Through MCP, `signature` is left out unless your organization [shares participant metadata with AI apps](/platform/organizations-and-roles#ai-apps).
+</ResponseField>
 
 <RequestExample>
 ```bash cURL

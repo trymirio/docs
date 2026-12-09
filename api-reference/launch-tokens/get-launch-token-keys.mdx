@@ -1,0 +1,39 @@
+---
+title: "Get launch token keys"
+api: "GET /launch-tokens/jwks.json"
+description: "The public keys that sign launch tokens, as a JSON Web Key Set"
+---
+
+Returns the public keys that sign [signed launch tokens](/studies/signed-launch-tokens), as a JSON Web Key Set (RFC 7517). Your website uses them to check a token's signature. No API key is needed.
+
+A new key is listed at least 14 days before it signs any token. The previous key stays until its last token has expired. The response may be cached for up to 5 minutes (`Cache-Control: public, max-age=300`); fetch the list again when a token's `kid` is not in your copy.
+
+### Response
+
+<ResponseField name="keys" type="array">
+  One `{ kty, crv, x, y, kid, use, alg }` per key: `kty` is `EC`, `crv` is `P-256`, `use` is `sig` and `alg` is `ES256`. `kid` is the key's RFC 7638 thumbprint; a token's `kid` header names the key that signed it.
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl https://api.getversive.com/api/v1/launch-tokens/jwks.json
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "keys": [
+    {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "f1h-1SC2YcD0vC4mU8gPq9zK3w7Rb2nXo5aLtE1yJ6s",
+      "y": "GSiJqi0sI32-hT4nZb8kQ1mW7xLc5vR2eYo9pD3fA0u",
+      "kid": "qExeMhmEuUFXGx4LQ-WZWgiDED6N_fo-gdemP-3DizMQ",
+      "use": "sig",
+      "alg": "ES256"
+    }
+  ]
+}
+```
+</ResponseExample>

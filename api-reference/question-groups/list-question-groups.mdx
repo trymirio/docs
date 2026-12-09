@@ -21,6 +21,7 @@ An array of groups.
 <ResponseField name="is_pinned" type="boolean">Whether the group keeps its position when its parent is randomized.</ResponseField>
 <ResponseField name="kind" type="string">`group` (questions asked one at a time) or `page` (the web interviewer shows all of its questions on one screen; voice interviews still ask them one at a time).</ResponseField>
 <ResponseField name="routing_branch_id" type="string | null">The randomizer arm that owns this group, if any.</ResponseField>
+<ResponseField name="loop" type="object | null">The group's [loop](/studies/logic#repeating-a-group-loops) in the same shape as the `loop` field you send, or `null` when the group doesn't repeat. A list item also carries `asset` when its picture was set in the study editor.</ResponseField>
 
 <RequestExample>
 ```bash cURL

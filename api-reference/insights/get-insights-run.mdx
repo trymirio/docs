@@ -1,0 +1,25 @@
+---
+title: "Get insights run"
+api: "GET /studies/{id}/insights/runs/{run_id}"
+description: "The status of an insights update"
+---
+
+Requires the `interviews:read` scope and access to the study's results.
+
+<ParamField path="id" type="string" required>
+  The study ID.
+</ParamField>
+<ParamField path="run_id" type="string" required>
+  The run ID.
+</ParamField>
+
+### Response
+
+<ResponseField name="id" type="string" />
+<ResponseField name="status" type="string">`queued`, `running`, `succeeded`, `partial` (the insights were updated, the summary wasn't) or `failed`.</ResponseField>
+<ResponseField name="progress" type="object | null">`{ step }`: `questions` while it updates the themes and charts, then `summary`.</ResponseField>
+<ResponseField name="error_code" type="string | null">Why it failed, e.g. `generation_failed` or `abandoned` (stopped three times).</ResponseField>
+<ResponseField name="view" type="object">The view the run updates.</ResponseField>
+<ResponseField name="created_at" type="string" />
+<ResponseField name="started_at" type="string | null" />
+<ResponseField name="finished_at" type="string | null" />

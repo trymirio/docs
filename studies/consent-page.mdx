@@ -1,0 +1,103 @@
+---
+title: "Consent page"
+description: "Ask participants to agree to a consent statement before the interview, and keep a record of each answer"
+---
+
+The consent page is an optional page right after the welcome message. Participants read your consent statement and agree to it, either by ticking a box or by typing their full name. Each interview keeps a record of the answer: whether the participant agreed, when, how, and the exact statement they saw. Participants who don't agree are screened out.
+
+The consent page is off by default.
+
+## Turn it on
+
+Open **Settings → General** and turn on **Ask participants for consent before they start**. You can also turn it on from the consent page itself, or ask the assistant to set it up.
+
+Once it's on, the consent page shows as **C** in the question list, between the welcome message and the first question. The question list only shows it while it's on. If you turn it off from the consent page itself, it stays in the list with an **Off** label until you select something else.
+
+Participants agree by ticking a box, unless you change **Participants agree by** on the consent page:
+
+| Option | What participants do |
+| --- | --- |
+| **Ticking a box** | Tick **I have read and agree to the statement above.**, then select **I agree**. |
+| **Typing their full name** | Type their full name as a signature, then select **I agree**. |
+
+## Edit the statement
+
+Select the consent page in the question list to edit it:
+
+| Field | Description |
+| --- | --- |
+| **Ask participants for consent before they start** | Turns the consent page on or off. |
+| **Participants agree by** | **Ticking a box** or **Typing their full name**. |
+| **Header** | The page title. Up to 200 characters. |
+| **Statement** | Plain text. Each line is a paragraph. Up to 20,000 characters. |
+
+The header and the statement can't be empty. New consent pages start with a short default statement under the header **Consent to take part**: participants are invited to a research study, their answers are recorded and used for research only, taking part is voluntary, and they can contact the research team with questions. Select **Restore default** to go back to it. Have your legal team review the wording before you launch. The **Preview** tab shows the page as participants see it.
+
+## What participants see
+
+When participants select the welcome screen's start button, the consent page comes next, before the [tutorial page](/studies/tutorial-page), the device check, the screen recording permission, and any voice. It shows your header and statement, then the checkbox or the name field, and two buttons:
+
+- **I agree** stays disabled until the box is ticked, or until a name is typed. The interview then continues.
+- **I do not agree** ends the interview. The participant sees your [screen-out message](/studies/settings#study-messages), or goes to your own URL if **When a participant is screened out** redirects there ([Settings](/studies/settings#sharing--participants)). Participants who came from a panel go to its screen-out address instead: Prolific's, or the screen-out URL of the [source](/studies/settings#sharing--participants) their link carries, the same as when an answer screens them out. A decline sends the `interview.screened_out` [webhook](/api-reference/webhooks) event, when your webhooks send screened-out participants.
+
+The buttons and labels show in the participant's language. A participant who resumes an interview they already started doesn't see the consent page again; the first answer stays. A participant who starts over answers it again, on a new response.
+
+If you change the statement, turn the consent page on, or switch to typed names while a participant has the page open, nothing is saved from the old page: it reloads once and shows the consent page as it is now.
+
+With [invite links](/studies/launch-and-sharing), the answer is saved on that participant's response. Declining ends their invite as screened out.
+
+## What each response keeps
+
+| Recorded | Description |
+| --- | --- |
+| Answer | Agreed or declined. |
+| Time | When the participant answered, set by Versive's server. |
+| How | Ticked the box, typed their full name, or, for [AI participants](/ai-tests/overview), accepted automatically. |
+| Statement shown | The header and statement the participant saw, in their language. |
+| Typed name | The name the participant typed, with spaces trimmed from the ends. |
+
+The interview's language is kept with the response, as for any interview. Responses from before the consent page was on have no consent record, and turning the page off keeps the records you already have.
+
+## See the answers
+
+- **Results list** — responses that declined are screened out, so filter by the screened-out status to list them.
+- **One response** — shows **Consented** or **Declined consent** next to the response's metadata. Select it to see the time, how the participant agreed (with the typed name), and the statement they saw. A declined response says the interview ended on the consent page.
+- **Grid** — a **Consent** column with the answer and the typed name. It shows while the consent page is on, or when a response on the page has an answer.
+- **CSV export** — the columns `consent` (`accepted` or `declined`), `consent_at`, `consent_method` (`checkbox`, `typed_name`, or `simulation`), `consent_signature`, and `consent_text`. They're added on the same condition as the grid column. The typed name and the statement are exported as stored, with their quotes and line breaks.
+
+A shared response link shows the answer without the typed name.
+
+## Languages
+
+In a [multi-language study](/studies/languages), the header and statement are translated along with the rest of the study when you save it in the dashboard, while the consent page is on. Switch the builder's language selector to that language to review or edit the translation. Manual edits are kept when the study is translated again, like other [reviewed translations](/studies/languages#reviewing-translations), unless you change the default-language statement. The default statement is in English: if your study's default language is another one, rewrite the header and statement in that language before turning the page on.
+
+## With the assistant and MCP
+
+- **Assistant and [MCP](/mcp/tools)** — ask to turn the consent page on or off, change how participants agree, or rewrite the statement. The `edit_interview_message` tool takes `message_type: "consent"` with any of `consent_type` (`checkbox`, `typed_name`, or `none` to turn it off), `title`, and `body`. Fields you leave out keep their current value.
+- **Reading answers** — the assistant's and MCP's `get_interview` return the response's `consent`. Connected AI apps get the typed name only when your organization [shares participant metadata with AI apps](/platform/organizations-and-roles#ai-apps).
+
+Duplicating a study or creating one from a template copies its consent page.
+
+## With the API
+
+The consent page is two fields on the [study](/api-reference/studies/get-study):
+
+- **`config.consent`** — `{ "type": "checkbox" }`. `type` is `none`, `checkbox`, or `typed_name`. Studies without it read as `none`.
+- **`consent_message`** — the statement: `{ title, body }`, plain text. Reading a study fills in the default statement when it was never set.
+
+```bash
+curl -X PUT https://api.getversive.com/api/v1/studies/{id} \
+  -H "Authorization: Bearer $VERSIVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "config": { "consent": { "type": "typed_name" } },
+    "consent_message": {
+      "title": "Consent to take part",
+      "body": "Your answers will be recorded and used for research only.\nTaking part is voluntary."
+    }
+  }'
+```
+
+On [update](/api-reference/studies/update-study), `consent_message` is replaced whole, like the other messages: a field you leave out reads as the default. A blank `title` or `body`, a field over its limit, another field, or an unknown `type` is rejected with `422`. Saving through the API doesn't translate the statement; call [translate](/api-reference/studies/translate-study) afterward.
+
+[Get interview](/api-reference/interviews/get-interview) returns the record as `consent`: `{ status, answered_at, method, statement, signature }`, or `null` when the interview has none.

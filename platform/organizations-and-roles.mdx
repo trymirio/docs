@@ -3,11 +3,13 @@ title: "Organizations & roles"
 description: "Workspaces, members, and organization-level permissions"
 ---
 
-An **organization** is your team's workspace — it owns all studies, AI tests, personas, templates, billing, and API keys. Users can belong to multiple organizations and switch between them, which is how agencies keep client work separated.
+An **organization** is your team's workspace — it owns all studies, AI tests, personas, templates, billing, and API keys. Each account works in one organization.
 
 ## Inviting members
 
 Owners and admins can invite teammates by email from the organization settings. Members sign in with email/password or Google, and can secure their account with **multi-factor authentication** (TOTP authenticator apps). The number of seats is set by your plan: members and pending invitations use a seat, except Viewers. When every seat is in use you can still invite Viewers, and changing a Viewer to another role needs a free seat.
+
+Someone who already has a Versive account opens the invitation, logs in with the invited email, and confirms. If their account is in an empty organization of its own, they leave it and join the organization that invited them. An organization counts as empty when they are its only member; it has no studies, AI tests, personas, folders, audiences, custom templates, reports, pending invitations, connected integrations, enabled webhooks, active organization API keys, or single sign-on domain; and it isn't on a trial or a paid plan. Any other account isn't moved automatically; contact support to move it.
 
 If Google sign-in fails, Versive shows a general sign-in error. Retry signing in; if the problem continues, contact support.
 
