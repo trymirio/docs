@@ -1,20 +1,34 @@
 ---
 title: "Update question group"
 api: "PUT /question-groups/{group_id}"
-description: "Rename a group, toggle randomization, or turn it into a page"
+description: "Rename a group, toggle randomization, turn it into a page, or set its loop"
 ---
 
-Send at least one of `title`, `is_randomize` or `kind`.
+Send at least one of `title`, `is_randomize`, `kind` or `loop`.
 
 Turning a group into a page returns `400` when its content can't sit on a page: subgroups, randomizers, question types a page doesn't allow, a Figma prototype or embedded website, an AI follow-up, logic that jumps straight to one of its questions, or a display condition, earlier-answer check or `{{Q:...}}` reference between two of its questions. Fix those first.
 
 A page (`kind: "page"`) holds only questions — no subgroups or randomizers — of these types: `multipleChoice`, `ratingScale`, `matrixRatingScale`, `matrixSelection`, `nps`, `starRating`, `ranking`, `rankingWithMatrix`, `allocation`, `allocationWithMatrix`, `number`, `dateInput`, `email`, `shortText`, `textInput`, `message`. Its questions can't show a Figma prototype or an embedded website, or have an AI follow-up (`ai_probe`) turned on. Logic can jump to a page (`move_to_question_group`) but not to a question inside it, and display conditions, checks against earlier answers and `{{Q:...}}` references can't use a source on the same page. See [Several questions on one page](/studies/question-types#several-questions-on-one-page).
+
+A loop can't sit inside another loop, be a page or hold one, or hold a randomizer, and its questions can't have quotas. Logic can't jump into or out of a loop, and questions outside a loop can't show or check an answer given inside it. A write that breaks one of these rules returns `400` with the reasons. See [Repeating a group (loops)](/studies/logic#repeating-a-group-loops).
 
 <ParamField path="group_id" type="string" required>The group ID.</ParamField>
 <ParamField body="study_id" type="string" required>The study ID.</ParamField>
 <ParamField body="title" type="string">New title.</ParamField>
 <ParamField body="is_randomize" type="boolean">Shuffle the group's direct children for each participant.</ParamField>
 <ParamField body="kind" type="string">`group` or `page`.</ParamField>
+<ParamField body="loop" type="object | null">
+  A new loop replaces the whole loop: send every list item with its `id` to keep the answers already given to it. `null` stops the loop. Omit to leave it unchanged. Item pictures are set in the study editor and kept by `id`.
+  <Expandable title="properties">
+    <ParamField body="source" type="string" required>`question`: one pass per option of an earlier Multiple Choice question outside the group. `list`: one pass per item of a fixed list.</ParamField>
+    <ParamField body="questionId" type="string">With `source: "question"`: the Multiple Choice question to repeat over.</ParamField>
+    <ParamField body="match" type="string" default="selected">With `source: "question"`: repeat for the options the participant `selected`, the ones they did `notSelected`, or `all` options.</ParamField>
+    <ParamField body="fields" type="array">With `source: "list"`: extra fields for each item, as `{ key, name }`. Pipe one into the group's questions with `{{loop.<key>}}`.</ParamField>
+    <ParamField body="items" type="array">With `source: "list"`: 1 to 30 items with unique labels, as `{ id, label, values }`. `id` uses letters, digits, `-` or `_`; omit it for a new item. `values` maps each field key to its text.</ParamField>
+    <ParamField body="randomize" type="boolean" default="false">Shuffle the item order for each participant.</ParamField>
+    <ParamField body="maxItems" type="integer">Show at most this many items. Omit or `null` for all.</ParamField>
+  </Expandable>
+</ParamField>
 
 ### Response
 
@@ -29,6 +43,7 @@ Returns the updated group.
 <ResponseField name="is_pinned" type="boolean">Whether the group keeps its position when its parent is randomized.</ResponseField>
 <ResponseField name="kind" type="string">`group` (questions asked one at a time) or `page` (the web interviewer shows all of its questions on one screen; voice interviews still ask them one at a time).</ResponseField>
 <ResponseField name="routing_branch_id" type="string | null">The randomizer arm that owns this group, if any.</ResponseField>
+<ResponseField name="loop" type="object | null">The group's [loop](/studies/logic#repeating-a-group-loops) in the same shape as the `loop` field you send, or `null` when the group doesn't repeat. A list item also carries `asset` when its picture was set in the study editor.</ResponseField>
 
 <RequestExample>
 ```bash cURL
@@ -50,7 +65,8 @@ curl -X PUT "https://api.getversive.com/api/v1/question-groups/d4e5f6a7-0000-400
   "is_randomize": false,
   "is_pinned": false,
   "kind": "page",
-  "routing_branch_id": null
+  "routing_branch_id": null,
+  "loop": null
 }
 ```
 </ResponseExample>

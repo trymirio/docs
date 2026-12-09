@@ -1,0 +1,179 @@
+---
+title: "Signed launch tokens"
+description: "Let only participants who reach a Website Task in a live study into a prototype behind your own login"
+---
+
+Some prototypes sit behind your company's login. A **signed launch token** lets a participant in without a password step, and only when they reach the [Website Task](/studies/question-types#website-task) in a live Versive study.
+
+When the participant starts the task, Versive's server signs a short-lived token and opens your website with the token in its address. Your website checks the token, then lets the participant in. Signed launch tokens are included in the Enterprise plan.
+
+## Turn it on
+
+1. Open the Website Task in the study editor.
+2. Turn on **Signed launch token**.
+3. In **Audience**, enter the value your website expects in the token's `aud` claim, for example `https://prototypes.example.com`.
+4. In **Website URL**, put `{versive_token}` where your website reads the token, for example `https://prototypes.example.com/start?token={versive_token}`.
+5. Choose where the website opens with **Embed the site in Versive**: on for Versive's secure virtual browser, off for a new tab.
+6. Save the study.
+
+The URL must start with `https://`, then a domain name or an IPv4 address, with a port only if your website needs one. The domain cannot hold a placeholder. The URL cannot hold loop fields such as `{{loop.label}}`: Versive's server fills this URL, and it does not know the loop item. Link parameters work in the same URL: `{pid}` is replaced with the `pid` value from the participant's study link. Each value is percent-encoded, and the task does not start if a value would make `.` or `..` a part of the path. The editor saves the study only when the URL and the audience follow these rules. It does not sign a token: Versive's server signs one each time a participant starts the task.
+
+## What participants see
+
+With **Embed the site in Versive** on, the website opens inside the study, in Versive's secure virtual browser. The virtual browser does not record the pages the participant visits, because their addresses hold the token. If the virtual browser cannot start, the participant can open the website in a new tab instead.
+
+With **Embed the site in Versive** off, the website opens in a new tab of the participant's own browser. The tab first goes to a Versive address, which signs the token and sends the tab on to your website.
+
+Both work on desktop and mobile web, and participants install nothing. Each start, and each new tab, gets a new token. A task with a signed launch token never embeds the site directly in the study page: your website's login would run in a frame there, where browsers block its cookies.
+
+Versive keeps no copy of the token: not in its logs, its session recordings, its analytics or the participant's answer. In a new tab, the token is in the address and in the browser history. Remove it from the address once your website has checked it, and accept each token once.
+
+Versive signs a token only for a participant who is on the task or went back to it, in an interview in progress, in a published study. An interview's tokens go only to the browser that started it. If the participant continues in another browser or on another device, the task tells them the website can't open there, and they can go on with the study. Their answer says "Website not opened" and why, and the Insights page leaves it out of Total users and Avg time spent. The browser that started the interview can still open the website. A preview of the study and an AI participant get no token: to try your website with a token, open the study's participant link. Pausing or closing the study stops new tokens, and every token of that study becomes inactive at the [verification endpoint](#check-the-token-with-the-verification-endpoint).
+
+## The token
+
+The token is a JSON Web Token signed with ES256. It expires 5 minutes after it is signed.
+
+| Header | Value |
+| --- | --- |
+| `alg` | `ES256` |
+| `kid` | The ID of the key that signed the token, in the [key list](#check-the-token-with-the-key-list). |
+| `typ` | `JWT` |
+
+| Claim | Value |
+| --- | --- |
+| `iss` | The Versive API that signed the token, for example `https://api.getversive.com`. |
+| `aud` | The **Audience** you set on the Website Task. |
+| `sub` | A pseudonymous participant ID. It is the same in every token of one interview and different in every other interview. |
+| `study_id` | The study ID. |
+| `jti` | The token ID. Each token has its own. |
+| `iat` | When the token was signed, in seconds since 1970-01-01 UTC. |
+| `nbf` | The token is not valid before this time. Same as `iat`. |
+| `exp` | When the token expires: `iat` plus 300 seconds. |
+
+The token holds no interview ID, name, email address, panel ID, link parameter or demographic answer. The interview ID can open the participant's answers, and the token travels in a URL. The [verification endpoint](#check-the-token-with-the-verification-endpoint) returns it as `session_id`, to your organization's API key only.
+
+## Check the token with the key list
+
+Check the signature with the public keys at `{iss}/api/v1/launch-tokens/jwks.json`, for example `https://api.getversive.com/api/v1/launch-tokens/jwks.json`. The key list needs no API key. Then check that:
+
+- `alg` is `ES256` and `kid` names a key in the list;
+- `iss` is the Versive API you expect;
+- `aud` is your audience;
+- `study_id` is one of your studies;
+- the current time is between `nbf` and `exp`.
+
+Check the study ID too. Every Versive customer's tokens are signed with the same keys, and an audience is not secret: another customer can set yours. Only the study ID shows that a token is for your study. It is the ID in your study link, `https://getversive.com/s/{studyId}`.
+
+A token checked this way can be used again until it expires. To accept each token once, keep the `jti` values you have seen, or use the verification endpoint.
+
+```javascript Node.js (jose)
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+
+const ISSUER = 'https://api.getversive.com';
+// Your studies: the IDs in their links, https://getversive.com/s/{studyId}.
+const STUDY_IDS = new Set(['your-study-id']);
+// Keep the key list for at most 5 minutes (cacheMaxAge is in milliseconds).
+const keys = createRemoteJWKSet(new URL(`${ISSUER}/api/v1/launch-tokens/jwks.json`), { cacheMaxAge: 300_000 });
+
+export async function checkLaunchToken(token) {
+  const { payload } = await jwtVerify(token, keys, {
+    algorithms: ['ES256'],
+    issuer: ISSUER,
+    audience: 'https://prototypes.example.com',
+  });
+  // Another Versive customer's token has a valid signature too: accept only your studies.
+  if (!STUDY_IDS.has(payload.study_id)) throw new Error('The token is not for one of your studies.');
+  return { participantId: payload.sub, studyId: payload.study_id };
+}
+```
+
+```python Python (PyJWT)
+import jwt
+
+ISSUER = "https://api.getversive.com"
+# Your studies: the IDs in their links, https://getversive.com/s/{studyId}.
+STUDY_IDS = {"your-study-id"}
+keys = jwt.PyJWKClient(f"{ISSUER}/api/v1/launch-tokens/jwks.json")
+
+def check_launch_token(token: str) -> dict:
+    key = keys.get_signing_key_from_jwt(token)
+    claims = jwt.decode(
+        token,
+        key.key,
+        algorithms=["ES256"],
+        issuer=ISSUER,
+        audience="https://prototypes.example.com",
+        options={"require": ["exp", "nbf", "iat", "sub", "jti", "study_id"]},
+    )
+    # Another Versive customer's token has a valid signature too: accept only your studies.
+    if claims["study_id"] not in STUDY_IDS:
+        raise jwt.InvalidTokenError("The token is not for one of your studies.")
+    return {"participant_id": claims["sub"], "study_id": claims["study_id"]}
+```
+
+### Key changes
+
+Versive adds a new key to the key list at least 14 days before it signs any token with it. The previous key stays in the list until its last token has expired. Cache the key list for up to 5 minutes, and fetch it again when a token names a `kid` you do not have. The libraries above do both.
+
+## Check the token with the verification endpoint
+
+[Verify launch token](/api-reference/launch-tokens/verify-launch-token) checks a token on Versive's server with your organization's [API key](/api-reference/introduction#authentication). A token is active only:
+
+- the first time it is verified;
+- before it expires;
+- while its study is published;
+- for the organization that owns the study.
+
+Any other call returns only `{"active": false}`. Call the API that signed the token, the one in its `iss` claim.
+
+The endpoint does not check the audience: your organization's API key verifies the tokens of all its studies. Let the participant in only when `active` is `true` and `aud` is your website's audience.
+
+```javascript Node.js
+const AUDIENCE = 'https://prototypes.example.com';
+
+export async function verifyLaunchToken(token) {
+  const response = await fetch('https://api.getversive.com/api/v1/launch-tokens/verify', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.VERSIVE_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token }),
+  });
+  if (!response.ok) throw new Error(`Verification failed: ${response.status}`);
+  const result = await response.json(); // { active: true, study_id, session_id, sub, aud, jti, exp } or { active: false }
+  if (!result.active || result.aud !== AUDIENCE) return null;
+  return { participantId: result.sub, studyId: result.study_id, sessionId: result.session_id };
+}
+```
+
+```python Python
+import os
+import requests
+
+AUDIENCE = "https://prototypes.example.com"
+
+def verify_launch_token(token: str) -> dict | None:
+    response = requests.post(
+        "https://api.getversive.com/api/v1/launch-tokens/verify",
+        headers={"Authorization": f"Bearer {os.environ['VERSIVE_API_KEY']}"},
+        json={"token": token},
+        timeout=5,
+    )
+    response.raise_for_status()
+    result = response.json()  # {"active": True, "study_id": ..., ...} or {"active": False}
+    if not result["active"] or result.get("aud") != AUDIENCE:
+        return None
+    return {"participant_id": result["sub"], "study_id": result["study_id"], "session_id": result["session_id"]}
+```
+
+Each API key can make 600 verification calls per minute, counted across all of Versive's servers. Over that, the endpoint answers `429` with a `Retry-After` header.
+
+## Token log
+
+The study's token log lists each token Versive signed for the study and each verification of it: when the token was signed, verified or refused, and why. A verification call with a token Versive did not sign, or has no record of, adds no row. To download the log, open the study's **Results**, click the download button, and choose **Token log (CSV)**. It is there for roles that see results.
+
+| Column | Value |
+| --- | --- |
+| Time (UTC) | When it happened. |
+| Pseudonymous ID | The token's `sub`. |
+| Outcome | **Issued**, **Verified** or **Refused**. |
+| Reason | For a refused token: **Already verified**, **Expired**, **Study paused or closed**, or **Another organization's API key**. |

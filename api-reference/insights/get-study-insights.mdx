@@ -1,0 +1,58 @@
+---
+title: "Get study insights"
+api: "GET /studies/{id}/insights"
+description: "A view's saved summary and AI themes, and every question's numbers"
+---
+
+Returns what the study's Insights page shows for a view: the saved executive summary, each open question's AI themes with a few verified quotes, and every quantitative question's numbers with their base and a 95% interval.
+
+Reading never runs AI. Themes and the summary are what the last **Update insights** saved for that view; when none were saved for it, the study's default view's are returned and `includes_excluded_interviews` says whether they also count interviews this view leaves out.
+
+Requires the `interviews:read` scope and access to the study's results. An MCP connection can filter by hidden fields only when the organization shares participant metadata with AI apps.
+
+<ParamField path="id" type="string" required>
+  The study ID.
+</ParamField>
+<ParamField query="filters" type="string">
+  The Insights page's filters as a JSON list, e.g. `[{"type": "metadata", "metadata_key": "country", "operator": "simple_equals", "value": "MX"}]`. Omit for every interview.
+</ParamField>
+<ParamField query="filter" type="string">
+  A filter with AND, OR and NOT, as JSON, instead of `filters`: `{ all: [...], any: [...], negate }` with conditions `{ dim, op, values }`, the same tree [Query study data](/api-reference/insights/query-study-insights) takes in `view.filter`. Its themes and summary are the ones the last **Update insights** on that same filter saved.
+</ParamField>
+<ParamField query="archived" type="boolean" default="false">
+  Read the archived interviews instead of the live ones.
+</ParamField>
+<ParamField query="include_unfinished" type="boolean" default="false">
+  Include interviews still in progress.
+</ParamField>
+<ParamField query="include_simulated" type="boolean" default="false">
+  Include AI-simulated interviews.
+</ParamField>
+
+### Response
+
+<ResponseField name="interview_count" type="integer">Interviews in the view.</ResponseField>
+<ResponseField name="cache_key" type="string | null">The view's key: the same view always gets the same key.</ResponseField>
+<ResponseField name="includes_excluded_interviews" type="boolean">The themes and summary also count AI users or unfinished interviews this view leaves out.</ResponseField>
+<ResponseField name="insights_updated_at" type="string | null">When the view's AI insights were last saved.</ResponseField>
+<ResponseField name="questions" type="array">`{ id, type, content, position }` for each question, in the editor's order (`position` is `Q1`, `Q2`...).</ResponseField>
+<ResponseField name="summary" type="object | null">The saved executive summary: `{ overview, bullets, citations }`. `citations` has one entry per bullet, `{ question_ids, themes: [{ question_id, key }] }`: the questions and themes (by their `key`) the bullet draws on. Summaries written before citations have an empty list.</ResponseField>
+<ResponseField name="themes" type="array">
+  One entry per open question with saved themes.
+  <Expandable title="properties">
+    <ResponseField name="question_id" type="string" />
+    <ResponseField name="summary" type="string" />
+    <ResponseField name="total_responses" type="integer" />
+    <ResponseField name="themes" type="array">`{ key, title, description, count, quotes }`: `count` is the people whose answers carry the theme; each quote is `{ interview_id, message_id, start, end, text, url }`, found in that participant's own message. `start` and `end` are where the quote sits in that message's text (Unicode code points, end exclusive). `url` opens the transcript at that passage, highlighted. Quotes saved before passages have no `start` or `end` (and older ones no `message_id`); their `url` opens the message or the interview.</ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="quant" type="array">
+  The numbers of every quantitative question, one entry per metric: the same shape as [Query study data](/api-reference/insights/query-study-insights) returns.
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl "https://api.getversive.com/api/v1/studies/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/insights" \
+  -H "Authorization: Bearer $VERSIVE_API_KEY"
+```
+</RequestExample>

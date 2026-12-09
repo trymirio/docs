@@ -1,0 +1,45 @@
+---
+title: "Query study data"
+api: "POST /studies/{id}/insights/query"
+description: "One question's numbers for any slice, with AND/OR/NOT filters and up to two breakdowns"
+---
+
+Computes one measure for a view: a question (optionally one of its items), a metric, a filter tree and up to two dimensions to split by. Each row carries its counts, a 95% interval and, with a breakdown, a test of that segment against the rest of the view, corrected for the number of tests in the table (Benjamini-Hochberg).
+
+Requires the `interviews:read` scope and access to the study's results. An MCP connection can filter or split by hidden fields only when the organization shares participant metadata with AI apps. [Get insights capabilities](/api-reference/insights/get-insights-capabilities) lists the metrics and operators each question type takes.
+
+<ParamField path="id" type="string" required>
+  The study ID.
+</ParamField>
+<ParamField body="measure" type="object" required>
+  `{ question_id, item, metric }`. `item` is one matrix row, ranking option or tree test task (omit for every item). `metric` is `distribution` (default), `mean`, `median`, `top_box` (the top two points of a scale), `bottom_box` (the bottom two), `nps` or `rate`.
+</ParamField>
+<ParamField body="breakdown" type="array">
+  Up to two dimensions to split by, e.g. `[{"kind": "metadata", "key": "country"}]`. A dimension is `{ kind, key, item }` with `kind` one of `question` (an answer), `metadata` (a hidden field), `path` (a Randomizer's branch) or `interview` (`quality`, `fraud`, `finished`, `language`, `status`).
+</ParamField>
+<ParamField body="view" type="object">
+  `{ filter, isArchived, includeIncompleteTranscripts, includeSimulatedInterviews }`. `filter` is a tree: `{ all: [...], any: [...], negate }` whose parts are groups or conditions `{ dim, op, values }`. Operators are `any_of`, `none_of`, `all_of`, `exactly`, `between`, `gt`, `gte`, `lt`, `lte`, `answered` and `not_answered`. At most 3 groups deep and 20 conditions.
+</ParamField>
+
+### Response
+
+<ResponseField name="bases" type="array">`{ segment, n, answered }`: people in the view (and in each segment), and how many answered the measure.</ResponseField>
+<ResponseField name="rows" type="array">`{ item, option, segment, k, n, value, ci, sd, min, max, p, sig }`. `value` is a share from 0 to 1 (distribution, top_box, bottom_box, rate), the mean or median, or the NPS. `sd`, `min` and `max` come with a mean. `sig` is `up` or `down` only when the corrected `p` is under 0.05.</ResponseField>
+<ResponseField name="warnings" type="array">`{ code: "low_base", segment }` for bases under 30. Groups with fewer than 5 people get no test.</ResponseField>
+<ResponseField name="tests" type="integer">How many tests the correction covered.</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.getversive.com/api/v1/studies/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/insights/query \
+  -H "Authorization: Bearer $VERSIVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "measure": {"question_id": "3f1d2c4b-5a6e-4f70-8b9c-0d1e2f3a4b5c", "metric": "distribution"},
+    "breakdown": [{"kind": "metadata", "key": "country"}],
+    "view": {"filter": {"any": [
+      {"dim": {"kind": "question", "key": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d"}, "op": "lte", "values": [2]},
+      {"dim": {"kind": "metadata", "key": "plan"}, "op": "any_of", "values": ["pro"]}
+    ]}}
+  }'
+```
+</RequestExample>

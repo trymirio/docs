@@ -1,0 +1,16 @@
+---
+title: "Get insights capabilities"
+api: "GET /insights/capabilities"
+description: "What each question type takes in insights queries"
+---
+
+Lists, for every question type, the metrics it takes, its filter operators, whether it has items (matrix rows, ranking options, tree test tasks) and whether it can split results; plus the other dimensions, the limits on filter trees and breakdowns, and the statistics rules the numbers follow.
+
+Any valid API key or MCP connection can read it.
+
+<RequestExample>
+```bash cURL
+curl https://api.getversive.com/api/v1/insights/capabilities \
+  -H "Authorization: Bearer $VERSIVE_API_KEY"
+```
+</RequestExample>

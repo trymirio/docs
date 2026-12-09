@@ -33,6 +33,7 @@ An array of logic rules:
 <ResponseField name="redirect_url" type="string | null">Target URL for `redirect_url` actions.</ResponseField>
 <ResponseField name="end_interview" type="boolean">Whether the rule ends the interview.</ResponseField>
 <ResponseField name="language" type="string">The language the rule applies to, by full name (e.g. `English`).</ResponseField>
+<ResponseField name="loop_item_match" type="string | null">Display rules whose source is inside a loop: `any` or `all` items. `null` reads as `any`.</ResponseField>
 
 <RequestExample>
 ```bash cURL

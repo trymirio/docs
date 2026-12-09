@@ -50,17 +50,20 @@
               "studies/question-types",
               "studies/question-media",
               "studies/prototype-testing",
+              "studies/signed-launch-tokens",
               "studies/logic",
               "studies/question-quotas",
               "studies/quota-cells",
               "studies/split-tests",
               "studies/tutorial-page",
+              "studies/consent-page",
               "studies/ai-interviewer",
               "studies/settings",
               "studies/languages",
               "studies/launch-and-sharing",
               "studies/recruiting-participants",
-              "studies/results-and-insights"
+              "studies/results-and-insights",
+              "studies/reels"
             ]
           },
           {
@@ -113,6 +116,8 @@
               "api-reference/studies/get-study",
               "api-reference/studies/update-study",
               "api-reference/studies/get-study-metrics",
+              "api-reference/studies/export-study-data",
+              "api-reference/studies/get-study-memory",
               "api-reference/studies/review-study",
               "api-reference/studies/estimate-study-length",
               "api-reference/studies/translate-study",
@@ -183,6 +188,7 @@
             "group": "Interviews",
             "pages": [
               "api-reference/interviews/create-interview",
+              "api-reference/interviews/list-interviews",
               "api-reference/interviews/get-interview",
               "api-reference/interviews/get-interview-by-vid",
               "api-reference/interviews/get-interview-media",
@@ -192,7 +198,13 @@
           {
             "group": "Insights",
             "pages": [
-              "api-reference/insights/get-insights"
+              "api-reference/insights/get-insights",
+              "api-reference/insights/get-study-insights",
+              "api-reference/insights/query-study-insights",
+              "api-reference/insights/compare-study-groups",
+              "api-reference/insights/start-insights-run",
+              "api-reference/insights/get-insights-run",
+              "api-reference/insights/get-insights-capabilities"
             ]
           },
           {
@@ -209,6 +221,13 @@
               "api-reference/folders/create-folder",
               "api-reference/folders/list-folders",
               "api-reference/folders/update-folder"
+            ]
+          },
+          {
+            "group": "Launch tokens",
+            "pages": [
+              "api-reference/launch-tokens/verify-launch-token",
+              "api-reference/launch-tokens/get-launch-token-keys"
             ]
           }
         ]

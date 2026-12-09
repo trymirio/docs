@@ -110,6 +110,34 @@ To pipe an earlier answer into a later question, use **mentions**: type `@` in t
 
 Answers from these types can be referenced: Open Text, Short Text, Number, Multiple Choice, Matrix Rating Scale, Matrix Selection, Text Highlight, Card Sort, Ranking, and Allocation. For Text Highlight you can reference the whole answer or the phrases highlighted with one category ("You marked "$9 a week" as not believable"). A participant who highlighted nothing with that category would see "No answer" in its place, so show that question only to people who did: add a display condition **Highlighted as** that category on the Text Highlight question.
 
+## Repeating a group (loops)
+
+A **loop** repeats a question group once per item — for example, rate each concept a participant picked, or ask the same three questions about every brand in a list. Open the group's settings and turn on **Repeat this group**, then choose where the items come from:
+
+- **An earlier answer**: pick a Multiple Choice question that comes before the group (not inside it) and repeat for the options the participant **selected**, **did not select**, or **all** options. Exclusive options (such as "None of these") are never items, and neither is the text typed into "Other". With a single-select question, **selected** gives one pass and **did not select** gives one pass per option the participant didn't pick. With an Image Choice question, each option's picture is the item's media.
+- **Your own list**: write 1 to 30 items with unique labels. Add fields for extra per-item details (a tagline, a price) and an image or video for each item.
+
+Turn on **Randomize order** to shuffle the items per participant. **Show at most** caps how many items each participant sees: the first N items in the list's or the options' order, or N random ones when **Randomize order** is on. For an earlier answer, N counts among the items that apply (for example, the selected options), not in the order the participant clicked them.
+
+If the participant didn't answer the earlier question, or a display condition hid it, **selected** gives no passes, while **did not select** and **all** give one per option. **Selected** also gives no passes when the participant picked only "Other" or an exclusive option.
+
+Inside the loop, type `@` in a question to insert the current item: its label, or one of its fields. Each pass shows that item's text ("How appealing is *Concept A*?"). Add-asset's **The current loop item's media** shows the item's image or video. A mention of another question in the same loop reads that question's answer for the same item.
+
+Each pass is its own step in the interview:
+
+- **Randomize children** on a loop group shuffles its questions within each pass, separately for each item.
+- The AI interviewer knows which item it is asking about, even when the question text doesn't name it.
+- Checks against earlier answers (Number, Allocation) between questions in the same loop compare with the same item's answer.
+- The back button moves between passes like between questions. If the participant changes the answer a loop repeats over and that changes its items, the interview continues again from that question and the passes already answered are discarded. Any other edit is kept in place.
+
+Loops have a few limits:
+
+- A loop can't contain another loop, a randomizer or pages, and a group inside a loop can't loop.
+- Questions inside a loop can't have quotas or **Skip to** / **Move to group** rules, and no rule outside can jump to a question inside it. **End interview**, **Screen out** and **Redirect** work as usual, and **Move to group** can target the loop group itself: the interview enters at the first item.
+- Questions outside a loop can't mention questions inside it. A display condition outside the loop can use a question inside it as its source: choose whether it passes when the condition is met for **any** item the participant saw (the default) or for **all** of them. AI rules outside a loop can't use a question inside it as the source.
+
+In results, each question in a loop has one card. **All items** counts every pass as a response, and the item picker shows one item. Transcripts mark each pass with its item, and the CSV export has one column per question and item (for example `Q5 [Concept A]`) plus a column with the order the items were shown.
+
 ## Good to know
 
 - The logic editor warns you about rules that can no longer fire: targets that were deleted, moved to before the question, or moved inside a randomized group, plus rules on the last question.

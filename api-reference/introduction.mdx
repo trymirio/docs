@@ -45,14 +45,15 @@ automatically; do not copy MCP access tokens into direct REST API integrations.
 
 - **JSON everywhere** — request bodies are JSON (`Content-Type: application/json`); one endpoint ([Update question](/api-reference/questions/update-question)) also accepts `multipart/form-data` for file uploads.
 - **IDs are UUID strings.**
-- **Organization scoping is automatic** — the key determines the organization; requesting a resource that belongs to another organization returns `403`.
+- **Organization scoping is automatic** — the key determines the organization; requesting a resource that belongs to another organization returns `403`, or `404` on endpoints whose page says so.
 - **Partial updates** — `PUT` endpoints only change the fields you send. On studies, the `config` object is *merged* into the existing config rather than replaced.
-- **Pagination is endpoint-specific** — list studies currently returns all matching records, while `GET /interviews?study_id=...` supports `page` and `page_size`. Check each endpoint's parameters before assuming either behavior.
+- **Pagination is endpoint-specific** — list studies currently returns all matching records, while [List interviews](/api-reference/interviews/list-interviews) and [Export study data](/api-reference/studies/export-study-data) take `page` and `page_size`. Check each endpoint's parameters before assuming either behavior.
 
 ## Rate limits and retries
 
-Versive does not currently publish numeric request-rate limits for the public API. Clients should keep concurrency
-bounded and retry transient `5xx` responses with exponential backoff and jitter. If the API edge returns `429`, treat it
+The study insights endpoints (`/studies/{id}/insights…`) allow about 120 requests a minute per organization and answer
+`429` with `Retry-After` past that. Other endpoints have no published numeric limit. Clients should keep concurrency
+bounded and retry transient `5xx` responses with exponential backoff and jitter. If the API returns `429`, treat it
 as transient and honor `Retry-After` when present. Do not retry validation, authentication, or authorization failures
 without changing the request.
 
@@ -72,7 +73,7 @@ Errors use conventional HTTP status codes with a JSON body:
 | `401` | Missing or invalid bearer credential. |
 | `403` | The resource belongs to a different organization. |
 | `404` | Resource not found. |
-| `429` | The API edge rejected excess traffic — retry with backoff and honor `Retry-After` when present. |
+| `429` | Too many requests (the API edge, or an endpoint's own limit) — retry with backoff and honor `Retry-After` when present. |
 | `422` | Validation failed — e.g. invalid `{{Q:...}}` question references; the body includes an `errors` array. |
 | `500` | Internal server error. |
 
@@ -80,7 +81,7 @@ Errors use conventional HTTP status codes with a JSON body:
 
 <CardGroup cols={2}>
   <Card title="Studies" href="/api-reference/studies/create-study" icon="folder">
-    Create, list, update, translate, and AI-edit studies; read response metrics.
+    Create, list, update, translate, and AI-edit studies; read response metrics and study memory.
   </Card>
   <Card title="Questions" href="/api-reference/questions/list-questions" icon="list-check">
     Read, batch-create/update, and delete a study's questions.
@@ -101,7 +102,7 @@ Errors use conventional HTTP status codes with a JSON body:
     Create and list folders for organizing studies.
   </Card>
   <Card title="Webhooks" href="/api-reference/webhooks" icon="webhook">
-    Receive an event when an interview is completed or a participant is screened out.
+    Receive an event when an interview is completed, a participant is screened out, a quota fills, or a study's memory updates.
   </Card>
   <Card title="Versioning" href="/api-reference/versioning" icon="code-branch">
     Understand compatibility guarantees and deprecation signals.

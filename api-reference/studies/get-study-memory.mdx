@@ -1,0 +1,92 @@
+---
+title: "Get study memory"
+api: "GET /studies/{id}/memory"
+description: "What the interviewer has learned from the study's completed interviews"
+---
+
+Returns the study's [memory](/studies/ai-interviewer#memory): the briefing the interviewer builds from completed live
+interviews when memory is on. It is the same content the study's **Settings → Memory** tab shows, and it needs the
+same access as the study's results (`interviews:read` for MCP sessions). A study that doesn't exist or belongs to
+another organization returns `404`; a study in your organization whose results your MCP session can't read returns
+`403`.
+
+A study with no memory yet returns `version` `0` and empty sections: memory was never turned on, no completed live
+interview has updated it yet, or the study is a survey or has no AI or exploratory questions to learn from. Turning
+memory off keeps what was learned; `enabled` tells you the current setting.
+
+<ParamField path="id" type="string" required>The study ID.</ParamField>
+
+### Response
+
+<ResponseField name="study_id" type="string" />
+<ResponseField name="enabled" type="boolean">Whether memory is on for the study (`enableMemory` in the study `config`).</ResponseField>
+<ResponseField name="version" type="integer">Goes up each time the memory changes. `0` when the study has no memory yet.</ResponseField>
+<ResponseField name="interview_count" type="integer">Completed interviews the memory has learned from.</ResponseField>
+<ResponseField name="updated_at" type="string | null">When the memory last changed.</ResponseField>
+<ResponseField name="study" type="object">
+  Study-wide entries: `themes` (findings that span questions) and `guidance` (how to run the interviews).
+</ResponseField>
+<ResponseField name="questions" type="object">
+  One object per AI or exploratory question that has memory, keyed by question ID. Each has five lists:
+
+  - `established`: findings confirmed by at least 3 interviews, at least one of them unprompted, and not contested.
+  - `emerging`: findings that haven't met that bar yet, including established ones that 2 or more interviews went against.
+  - `probes_that_worked`: follow-up questions that drew out useful detail.
+  - `open_threads`: points participants hinted at but left unexplained.
+  - `guidance`: how to ask this question to get better answers.
+</ResponseField>
+
+Every entry has the same fields:
+
+<ResponseField name="key" type="string">ID of the entry within the study, e.g. `f12`. It usually stays the same as later interviews confirm the entry.</ResponseField>
+<ResponseField name="text" type="string">What was learned, in the study's default language. Memory is written to leave out participant names and quotes.</ResponseField>
+<ResponseField name="evidence" type="integer">Interviews that produced or confirmed the entry.</ResponseField>
+<ResponseField name="spontaneous" type="integer">Of those, how many raised it without the interviewer asking about it.</ResponseField>
+<ResponseField name="disputed" type="integer">Interviews whose answers went against it.</ResponseField>
+
+Each list keeps at most 10 entries, the ones with the most evidence. In a folder with a
+[transcript retention policy](/platform/folders-and-permissions#interview-data-retention), what memory learned from an
+expired interview is removed with its transcript.
+
+To receive the memory after every update instead of polling, subscribe to the `study.memory_updated`
+[webhook](/api-reference/webhooks).
+
+<RequestExample>
+```bash cURL
+curl https://api.getversive.com/api/v1/studies/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/memory \
+  -H "Authorization: Bearer $VERSIVE_API_KEY"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "study_id": "9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b",
+  "enabled": true,
+  "version": 14,
+  "interview_count": 14,
+  "updated_at": "2026-11-25T10:05:00.123456Z",
+  "study": {
+    "themes": [
+      { "key": "s3", "text": "Teams pick tools their clients already use, because switching costs fall on the client.", "evidence": 5, "spontaneous": 4, "disputed": 0 }
+    ],
+    "guidance": []
+  },
+  "questions": {
+    "3f1c2a9e-8d4b-4c7a-9e21-5b6d7c8e9f01": {
+      "established": [
+        { "key": "f2", "text": "Onboarding stalls at the data import step because exports from the old tool lose custom fields.", "evidence": 6, "spontaneous": 3, "disputed": 0 }
+      ],
+      "emerging": [],
+      "probes_that_worked": [
+        { "key": "f7", "text": "Asking what they did the last time an import failed brought out concrete workarounds.", "evidence": 2, "spontaneous": 2, "disputed": 0 }
+      ],
+      "open_threads": [
+        { "key": "f9", "text": "It's unclear who approves the switch when IT and the research team disagree.", "evidence": 1, "spontaneous": 1, "disputed": 0 }
+      ],
+      "guidance": []
+    }
+  }
+}
+```
+</ResponseExample>

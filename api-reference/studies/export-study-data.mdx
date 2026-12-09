@@ -1,0 +1,71 @@
+---
+title: "Export study data"
+api: "GET /studies/{id}/export"
+description: "A study's responses as CSV, one row per interview"
+---
+
+Returns a page of a study's responses as CSV text: one row per interview and one column per question, numbered in the order the questions appear in the study editor. Mock and archived interviews are never included. AI agents get the same export from the `export_study_data` [MCP tool](/mcp/tools), with metadata columns only when your organization [shares participant metadata with AI apps](/platform/organizations-and-roles#ai-apps).
+
+<ParamField path="id" type="string" required>
+  The study ID.
+</ParamField>
+<ParamField query="page" type="integer" default="0">
+  Zero-based page number.
+</ParamField>
+<ParamField query="page_size" type="integer" default="50">
+  Interviews per page, from 1 to 200.
+</ParamField>
+<ParamField query="status" type="string">
+  Export only interviews with this status: `closed` (or `completed`), `in_progress`, `processing`, `screened_out`, `paused`, `canceled`, or `open`. Without it, the export holds `in_progress`, `processing`, and `closed` interviews.
+</ParamField>
+<ParamField query="include_simulations" type="boolean" default="true">
+  Include interviews taken by [simulated AI participants](/studies/launch-and-sharing#simulate-ai-test-participants). The `is_simulation` column marks them either way.
+</ParamField>
+<ParamField query="include_metadata" type="boolean" default="false">
+  Add a `metadata:<name>` column for each text, number, or true/false metadata field on this page's interviews, such as the [hidden fields](/studies/launch-and-sharing#hidden-fields--participant-tracking) on the participant's link. Up to 50 fields per interview; nested values, values over 500 characters, and the participant's session token are left out.
+</ParamField>
+
+### Response
+
+<ResponseField name="study_id" type="string" />
+<ResponseField name="page" type="integer" />
+<ResponseField name="page_size" type="integer" />
+<ResponseField name="total_interviews" type="integer">Interviews matching the filters, across all pages.</ResponseField>
+<ResponseField name="row_count" type="integer">Rows on this page.</ResponseField>
+<ResponseField name="metadata_included" type="boolean">Whether metadata columns were added.</ResponseField>
+<ResponseField name="csv" type="string">The CSV text, with a header row.</ResponseField>
+
+### Columns
+
+- `interview_id`, `title`, `status`, `progress`, `created_at`, `is_simulation`.
+- One `Q<n>: <question>` column per question. The label starts with the titles of the groups the question sits in, separated by ` › `, and ends with the file names of any media it shows, in brackets, so questions repeated per concept stay apart. The question text in the label is cut at 80 characters.
+- A question in a [loop](/studies/logic) gets one column per item, `Q<n> [<item>]: <question>`. After the questions, each loop gets a `<loop title> (loop order shown)` column with its items in the order the participant met them, joined with `|`.
+- When a participant gave more than one answer to a question, the answers are joined with ` | `.
+- For each question with an AI follow-up, a `Q<n>: <question> – follow-up` column after all the questions, holding the follow-up conversation as `Q:` and `A:` lines.
+- For each AI theme of an open question, a `Q<n>: <question> – theme: <title>` column: `1` when the interview carries the theme, else `0`. The themes are the ones the Insights page shows by default.
+- With `include_metadata`, the `metadata:<name>` columns come last. Question columns keep their positions from page to page, but metadata columns can differ between pages.
+
+A cell that starts with `=`, `+`, `-`, `@`, a tab, or a carriage return gets a leading `'` so spreadsheet apps show it as text instead of running it as a formula. When you load the CSV into a database, strip a leading `'` that comes before one of those characters. An answer the participant started with `'` looks the same, so use [Get interview](/api-reference/interviews/get-interview) when you need an answer's exact text.
+
+Keep requesting the next `page` until `(page + 1) * page_size` reaches `total_interviews`. Pages follow creation time, so an interview that finishes or is archived while you page can shift the rows after it: upsert by `interview_id` and export again from page 0 on each sync. A `status` outside the list above returns `400`. A study your key can't read, or one that doesn't exist, returns `403`.
+
+<RequestExample>
+```bash cURL
+curl "https://api.getversive.com/api/v1/studies/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/export?status=closed&page_size=200&include_metadata=true" \
+  -H "Authorization: Bearer $VERSIVE_API_KEY"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "study_id": "9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b",
+  "page": 0,
+  "page_size": 200,
+  "total_interviews": 1,
+  "row_count": 1,
+  "metadata_included": true,
+  "csv": "interview_id,title,status,progress,created_at,is_simulation,Q1: How did you hear about us?,metadata:source\r\n5c8e2f1a-7d4b-4e9c-a1f3-6b2d8c4e0a9f,,closed,100,2026-11-03T14:12:09.481+00:00,False,A friend told me,newsletter\r\n"
+}
+```
+</ResponseExample>

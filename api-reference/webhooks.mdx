@@ -1,11 +1,11 @@
 ---
 title: "Webhooks"
 sidebarTitle: "Webhooks"
-description: "Receive signed notifications when an interview is completed or screened out, or a study's quota fills"
+description: "Receive signed notifications when an interview is completed or screened out, a study's quota fills, or its memory updates"
 ---
 
-Versive can send an HTTPS webhook when an interview is completed, a participant is screened out, or a study's quota
-fills. Webhooks are an organization-level integration, and organization owners and admins set them up themselves.
+Versive can send an HTTPS webhook when an interview is completed, a participant is screened out, a study's quota
+fills, or a completed interview updates a study's memory. Webhooks are an organization-level integration, and organization owners and admins set them up themselves.
 
 ## Set up webhooks
 
@@ -26,9 +26,10 @@ API.
 | `interview.completed` | A participant completes an interview. |
 | `interview.screened_out` | A participant is screened out of an interview. |
 | `study.quota_filled` | A study's [quota](/studies/settings#quotas) is full. |
+| `study.memory_updated` | A completed interview updated a study's [memory](/studies/ai-interviewer#memory). |
 
-If the Versive team set up your webhooks before self-serve setup, you receive `interview.screened_out` and
-`study.quota_filled` only after an owner or admin turns webhooks off and back on in
+If the Versive team set up your webhooks before self-serve setup, you receive `interview.screened_out`,
+`study.quota_filled` and `study.memory_updated` only after an owner or admin turns webhooks off and back on in
 **Organization → Connectors → Webhooks**. Until then you receive `interview.completed` only. An endpoint with no event
 filter receives every event type, so if your receiver doesn't check `event_type`, subscribe that endpoint to
 `interview.completed` only in the portal before you turn webhooks back on.
@@ -44,17 +45,26 @@ The HTTP request body contains the event type and the completed interview and st
     "id": "interview-uuid",
     "status": "closed",
     "vid": "participant-facing-id",
+    "language": "English",
     "used_fallback_transcription": false
   },
   "study": {
     "id": "study-uuid",
-    "title": "Onboarding research"
+    "title": "Onboarding research",
+    "keywords": ["Acme", "Stark Industries"]
   }
 }
 ```
 
 The interview payload can include transcript, recording, timing, and metadata fields. Treat the entire request as
 sensitive research data, log only the fields you need, and do not expose the destination publicly.
+
+`interview.language` is the language the participant took the interview in, by its English name (for example
+`English`, `German`, `Japanese`). If they switched languages during the interview, it is the last one they chose. It
+is the same value as `language` in [Get interview](/api-reference/interviews/get-interview).
+
+`study.keywords` lists the study's [transcription keywords](/studies/ai-interviewer#transcription-keywords), as
+entered under **Advanced → Keywords**. It is an empty list when the study has none.
 
 `interview.used_fallback_transcription` is `true` if any of the interview's recorded answers was transcribed by a
 fallback model rather than one of Versive's primary transcription models. It is `false` when only primary models
@@ -118,6 +128,52 @@ time. [Question quotas](/studies/question-quotas) and [quota cells](/studies/quo
 }
 ```
 
+### `study.memory_updated`
+
+Sent each time a completed live interview updates the memory of a study with memory on, including when the interview
+adds nothing new (`interview_count` still goes up). `memory` is the study's whole memory, the same object
+[Get study memory](/api-reference/studies/get-study-memory) returns, so you can replace your copy with it. `interview`
+is the interview that updated it.
+
+```json
+{
+  "event_type": "study.memory_updated",
+  "version": 1,
+  "study": {
+    "id": "study-uuid",
+    "title": "Onboarding research"
+  },
+  "interview": {
+    "id": "interview-uuid"
+  },
+  "memory": {
+    "study_id": "study-uuid",
+    "enabled": true,
+    "version": 14,
+    "interview_count": 14,
+    "updated_at": "2026-11-25T10:05:00.123456Z",
+    "study": { "themes": [], "guidance": [] },
+    "questions": {
+      "question-uuid": {
+        "established": [
+          { "key": "f2", "text": "Onboarding stalls at the data import step because exports from the old tool lose custom fields.", "evidence": 6, "spontaneous": 3, "disputed": 0 }
+        ],
+        "emerging": [],
+        "probes_that_worked": [],
+        "open_threads": [],
+        "guidance": []
+      }
+    }
+  }
+}
+```
+
+`memory.version` goes up with every update. Deliveries can arrive out of order, so keep the highest version you have
+received. Versions can skip numbers: when a folder's [retention policy](/platform/folders-and-permissions#interview-data-retention)
+removes what expired interviews taught the memory, the version goes up without this event. Simulated and mock
+interviews don't update memory, so they don't send it either. The event can arrive before the `interview.completed`
+event of the same interview. Use Get study memory to read the current memory at any time.
+
 ## Verify every request
 
 Deliveries are signed by Svix. Verify the `svix-id`, `svix-timestamp`, and `svix-signature` headers against your endpoint
@@ -130,7 +186,8 @@ See the [Svix verification guide](https://docs.svix.com/receiving/verifying-payl
 
 Return a `2xx` response only after your service has accepted the event. Use the `svix-id` header as an idempotency key
 because a delivery may be retried. Queue slow work and respond promptly rather than performing long-running processing
-in the request handler. If Svix is unreachable, Versive retries handing an event to Svix for about 10 hours.
+in the request handler. If Svix is unreachable, Versive retries handing interview events to Svix for about 10 hours. A
+`study.memory_updated` event that can't be handed to Svix isn't resent; the next update sends the whole memory.
 
 For changes to available events or webhook management, follow the
 [versioning policy](/api-reference/versioning).

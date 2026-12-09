@@ -31,7 +31,11 @@ Creates a study in your organization. Versive applies sensible default configura
 
   [AI interviewer](/studies/ai-interviewer) settings you omit (`interviewerPersonality`, `guidelines`, `allowQuestionRephrasing`, `questionRephrasingInstructions`, `interviewMode`) use the same defaults as a study created in the dashboard, so the interviewer may [rephrase questions](/studies/ai-interviewer#question-rephrasing). Send `"allowQuestionRephrasing": false` to have questions asked word for word.
 
+  The welcome page's [AI interviewer note](/studies/ai-interviewer#participants-know-they-talk-with-an-ai) is on unless you send `"showAIDisclosure": false`. `true` and `null` keep it on; any other value returns `422`.
+
   [Memory](/studies/ai-interviewer#memory) is set with `enableMemory` (boolean, off by default), `memoryFocus` and `memoryUsageRules` (strings, up to 300 characters each).
+
+  The [consent page](/studies/consent-page#with-the-api) is set with `consent`: `{ "type": "checkbox" }`, where `type` is `none` (the default), `checkbox`, or `typed_name`.
 
   The [tutorial page](/studies/tutorial-page#with-the-api) switches are set with `tutorial`: `{ enabled, requireMicCheck, showMicTest, showCameraCheck, showTimerColors, showTroubleshooting }`, all booleans. Switches you omit are off, so send `"enabled": true` to show the page. `null` counts as `false`. Unknown switches and any other value return `422`.
 </ParamField>
@@ -40,6 +44,9 @@ Creates a study in your organization. Versive applies sensible default configura
 </ParamField>
 <ParamField body="tutorial_message" type="object">
   [Tutorial page](/studies/tutorial-page#with-the-api) copy: `{ title, content, ctaText }`, where `content` is HTML. Fields you omit use the default page (header **Before you begin**, three setup tips, button **Continue**). See [Copy](/studies/tutorial-page#copy) for the length limits, the HTML that's kept, and the `422` errors. The page is only shown once `config.tutorial.enabled` is `true`.
+</ParamField>
+<ParamField body="consent_message" type="object">
+  [Consent page](/studies/consent-page#with-the-api) statement: `{ title, body }`, plain text. Fields you omit use the default statement (header **Consent to take part**). The page is only shown once `config.consent.type` is `checkbox` or `typed_name`.
 </ParamField>
 <ParamField body="thank_you_message" type="object">
   Completion screen: `{ title, body, ctaText, ctaLink }`.
@@ -59,7 +66,7 @@ Creates a study in your organization. Versive applies sensible default configura
 
 ### Response
 
-Returns the created study (status `201`) with fields: `id`, `title`, `description`, `metadata`, `type`, `mode`, `config`, `welcome_message`, `tutorial_message`, `thank_you_message`, `screen_out_message`, `status`, `quota`, `pause_url`, `access_policy`, and `created_at`.
+Returns the created study (status `201`) with fields: `id`, `title`, `description`, `metadata`, `type`, `mode`, `config`, `welcome_message`, `tutorial_message`, `consent_message`, `thank_you_message`, `screen_out_message`, `status`, `quota`, `pause_url`, `access_policy`, and `created_at`.
 
 <RequestExample>
 ```bash cURL

@@ -1,0 +1,40 @@
+---
+title: "Compare groups"
+api: "POST /studies/{id}/insights/comparisons"
+description: "Two groups on up to 10 measures, with tests and corrected p-values"
+---
+
+Compares two groups of a view on one or more measures. Each row gives both groups' value and base, the difference with its 95% interval, the test (two-proportion z for shares, Welch for means, Mann-Whitney for medians) and its p-value corrected for the number of tests.
+
+Groups that overlap get no test: compare a group against the rest of the view instead. Only two branches of one Randomizer are randomized (`randomized: true`); any other difference is an association, not a cause.
+
+Requires the `interviews:read` scope and access to the study's results.
+
+<ParamField path="id" type="string" required>
+  The study ID.
+</ParamField>
+<ParamField body="group_a" type="object" required>
+  A filter tree, as in [Query study data](/api-reference/insights/query-study-insights).
+</ParamField>
+<ParamField body="group_b" type="object | string" default="rest">
+  Another filter tree, or `"rest"` for everyone in the view outside `group_a`.
+</ParamField>
+<ParamField body="measures" type="array" required>
+  Up to 10 `{ question_id, item, metric }`, primary measure first.
+</ParamField>
+<ParamField body="correction" type="string" default="bh">
+  `bh` (Benjamini-Hochberg), `holm` or `none`.
+</ParamField>
+<ParamField body="view" type="object">
+  The view both groups come from, as in [Query study data](/api-reference/insights/query-study-insights).
+</ParamField>
+
+### Response
+
+<ResponseField name="n_a" type="integer" />
+<ResponseField name="n_b" type="integer" />
+<ResponseField name="overlap" type="integer">People in both groups. Above 0, no test runs.</ResponseField>
+<ResponseField name="randomized" type="boolean">Both groups are branches of the same Randomizer.</ResponseField>
+<ResponseField name="rows" type="array">`{ question_id, item, metric, option, a, b, difference, ci, test, statistic, p, p_adjusted, significant }`, where `a` and `b` are `{ n, k, value, ci }`.</ResponseField>
+<ResponseField name="warnings" type="array">`overlap`, and `low_base` for a group under 30.</ResponseField>
+<ResponseField name="tests" type="integer">How many tests the correction covered.</ResponseField>

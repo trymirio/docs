@@ -60,6 +60,7 @@ The source must come before the target, outside any randomized group or Randomiz
 </ParamField>
 <ParamField body="redirect_url" type="string">Required for `redirect_url` actions.</ParamField>
 <ParamField body="end_interview" type="boolean" default="false">Set for `end_interview` actions.</ParamField>
+<ParamField body="loop_item_match" type="string">Display rules whose source is inside a [loop](/studies/logic#repeating-a-group-loops) and whose target is outside it: `any` (the default when omitted) passes when the condition holds for any item the participant saw, `all` when it holds for all of them.</ParamField>
 <ParamField body="language" type="string">The study's default language, which is also the value used when you omit it, so you can leave it out. If you send it, use the language's full name as stored in `config.lang.default.name` (e.g. `English`), not its code (`en`); case doesn't matter. Any other value is refused with a `400`: interviews apply rules in the default language, and translated interviews use translated copies of those rules, which the API doesn't create.</ParamField>
 
 ### Response

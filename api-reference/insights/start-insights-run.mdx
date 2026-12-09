@@ -1,0 +1,24 @@
+---
+title: "Start insights run"
+api: "POST /studies/{id}/insights/runs"
+description: "Update a view's AI insights in the background"
+---
+
+Updates a view's AI insights: the themes and quotes of each open question, the charts, and then the executive summary. The run starts in the background and the response returns at once with the run, or with the run already going for that view (`started: false`). Poll [Get insights run](/api-reference/insights/get-insights-run) until it finishes, then read [Get study insights](/api-reference/insights/get-study-insights).
+
+Spends AI credits. Requires the `studies:write` scope, access to the study's results, edit access to the study and a plan that includes AI. An organization can have up to 3 runs going at once.
+
+<ParamField path="id" type="string" required>
+  The study ID.
+</ParamField>
+<ParamField body="filters" type="array">
+  The Insights page's filters (omit for every interview), as in [Get study insights](/api-reference/insights/get-study-insights).
+</ParamField>
+<ParamField body="archived" type="boolean" default="false" />
+<ParamField body="include_unfinished" type="boolean" default="false" />
+<ParamField body="include_simulated" type="boolean" default="false" />
+
+### Response
+
+<ResponseField name="run" type="object">The run, as [Get insights run](/api-reference/insights/get-insights-run) returns it.</ResponseField>
+<ResponseField name="started" type="boolean">`false` when the view already had a run going: this is that run.</ResponseField>
