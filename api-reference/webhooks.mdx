@@ -45,17 +45,26 @@ The HTTP request body contains the event type and the completed interview and st
     "id": "interview-uuid",
     "status": "closed",
     "vid": "participant-facing-id",
+    "language": "English",
     "used_fallback_transcription": false
   },
   "study": {
     "id": "study-uuid",
-    "title": "Onboarding research"
+    "title": "Onboarding research",
+    "keywords": ["Acme", "Stark Industries"]
   }
 }
 ```
 
 The interview payload can include transcript, recording, timing, and metadata fields. Treat the entire request as
 sensitive research data, log only the fields you need, and do not expose the destination publicly.
+
+`interview.language` is the language the participant took the interview in, by its English name (for example
+`English`, `German`, `Japanese`). If they switched languages during the interview, it is the last one they chose. It
+is the same value as `language` in [Get interview](/api-reference/interviews/get-interview).
+
+`study.keywords` lists the study's [transcription keywords](/studies/ai-interviewer#transcription-keywords), as
+entered under **Advanced → Keywords**. It is an empty list when the study has none.
 
 `interview.used_fallback_transcription` is `true` if any of the interview's recorded answers was transcribed by a
 fallback model rather than one of Versive's primary transcription models. It is `false` when only primary models
