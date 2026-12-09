@@ -119,6 +119,8 @@ Panels recruit participants through Prolific or Respondent. The tools create and
 
 For a study with screen-out logic, a Prolific panel must pay screened-out participants: the create tool takes a screen-out reward and the number of screen-outs to pay for, and the estimate includes that budget. Buying more screen-out slots after publishing is done in the dashboard.
 
+For a study in more than one language, set `participant_language` on each panel to the language its participants speak (a code such as `de`, or the language name): the panel's participant link then opens the study in it. Unlike the other fields, it can also change after the panel is published.
+
 | Tool | Description | Scope |
 | --- | --- | --- |
 | `list_panel_projects` | Recruiting panels with status and dashboard links — one study, or the whole organization when no study is given | `studies:read` |
@@ -146,7 +148,7 @@ AI personas take your study the way a participant would, and their answers show 
 
 ### Reels
 
-A [Reel](/studies/reels) is a short video of one study's results with clips from your participants. Your assistant can make one from an Insights theme (one clip per participant who raised it), from answers you pick, or from a short description that the Reel agent turns into slides, charts, and clips. Reels are built in the background: the assistant reads the Reel until it is ready. It can then do everything the Reel page does: move, remove, trim and add scenes, translate the captions, render the video, and turn the share link on and off. Making, editing and rendering a Reel is free while Reels are in Beta. The video shows participants' faces and voices, and a share link lets anyone with it watch the video. So before it renders a Reel or turns on its share link, Versive asks you to confirm in your AI app. If your app can't show that question, nothing happens and you render or share the Reel from its page in Versive. You need access to the study's results, an editing role to change a Reel, and a plan with AI credits. Every Reel tool needs the `interviews:read` scope, because a Reel shows what participants said.
+A [Reel](/studies/reels) is a short video of one study's results with clips from your participants. Your assistant can make one from an Insights theme (one clip per participant who raised it), from answers you pick, or from a short description that the Reel agent turns into slides, charts, and clips. Reels are built in the background: the assistant reads the Reel until it is ready. It can then do everything the Reel page does: move, remove, trim and add scenes, translate the captions, change how the Reel looks, render the video, and turn the share link on and off. Making, editing and rendering a Reel is free while Reels are in Beta. The video shows participants' faces and voices, and a share link lets anyone with it watch the video. So before it renders a Reel or turns on its share link, Versive asks you to confirm in your AI app. If your app can't show that question, nothing happens and you render or share the Reel from its page in Versive. You need access to the study's results, an editing role to change a Reel, and a plan with AI credits. Every Reel tool needs the `interviews:read` scope, because a Reel shows what participants said.
 
 | Tool | Description | Scope |
 | --- | --- | --- |
@@ -155,6 +157,7 @@ A [Reel](/studies/reels) is a short video of one study's results with clips from
 | `get_reel` | A Reel's scenes, its counts line, whether it is ready, and its newest render | `studies:read`, `interviews:read` |
 | `edit_reel` | Move, remove, trim or add a Reel's scenes, or fix a clip's caption text, like the Reel page's editor | `studies:write`, `interviews:read` |
 | `set_reel_captions` | Translate a Reel's captions into a language, or show them as said | `studies:write`, `interviews:read` |
+| `set_reel_design` | Change how a Reel looks: its format (16:9, 9:16, 1:1), look, colors, logo, fonts, clip layouts, which answers show their question, and Made with Versive (paid plans can turn it off) | `studies:write`, `interviews:read` |
 | `render_reel` | Render a Reel to an MP4 (free while Reels are in Beta) | `studies:write`, `interviews:read` |
 | `share_reel` | Turn a Reel's public share link on or off | `studies:write`, `interviews:read` |
 

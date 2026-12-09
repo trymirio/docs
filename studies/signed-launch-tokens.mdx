@@ -24,7 +24,14 @@ With **Embed the site in Versive** on, the website opens inside the study, in Ve
 
 With **Embed the site in Versive** off, the website opens in a new tab of the participant's own browser. The tab first goes to a Versive address, which signs the token and sends the tab on to your website.
 
-Both work on desktop and mobile web, and participants install nothing. Each start, and each new tab, gets a new token. A task with a signed launch token never embeds the site directly in the study page: your website's login would run in a frame there, where browsers block its cookies.
+Both work on desktop and mobile web, and participants install nothing. Each start, and each new tab, gets a new token.
+
+Your website can also open directly in the study page, which is faster than the virtual browser. Its login then runs in a frame on Versive's page, so your website must:
+
+- list `https://getversive.com` and `https://*.getversive.com` in its `frame-ancestors`
+- set its session cookie with `SameSite=None; Secure; Partitioned`, so browsers that block third-party cookies keep it
+
+Contact us with your website's domain to turn this on. The token still never reaches Versive's page: the frame goes to a Versive address, which signs the token and sends the frame on to your website.
 
 Versive keeps no copy of the token: not in its logs, its session recordings, its analytics or the participant's answer. In a new tab, the token is in the address and in the browser history. Remove it from the address once your website has checked it, and accept each token once.
 
