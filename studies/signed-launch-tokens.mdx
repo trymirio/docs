@@ -37,6 +37,20 @@ Versive keeps no copy of the token: not in its logs, its session recordings, its
 
 Versive signs a token only for a participant who is on the task or went back to it, in an interview in progress, in a published study. An interview's tokens go only to the browser that started it. If the participant continues in another browser or on another device, the task tells them the website can't open there, and they can go on with the study. Their answer says "Website not opened" and why, and the Insights page leaves it out of Total users and Avg time spent. The browser that started the interview can still open the website. A preview of the study and an AI participant get no token: to try your website with a token, open the study's participant link. Pausing or closing the study stops new tokens, and every token of that study becomes inactive at the [verification endpoint](#check-the-token-with-the-verification-endpoint).
 
+## Show the website on later questions
+
+The website can stay beside the questions that follow the Website Task, signed in, so participants can point at what they saw while they answer. On each of those questions:
+
+1. Add an **Embedded website** asset.
+2. In its URL, put `{versive_token}` where your website reads the token, on the same domain as the Website Task's URL. For example `https://prototypes.example.com/fees?token={versive_token}` opens your fees screen.
+3. Save the study.
+
+Versive signs a token for that question with the Website Task's **Audience**, under the same rules as the task: only for a participant who is on the question, in an interview in progress, in a published study, and in the browser that started the interview. Each token has the same `sub` as the task's tokens, so your website can tell it is the same participant and pick up where they left off. Questions in a row with the same URL keep the website open, with no new token. The virtual browser does not record the pages, so the AI interviewer gets no summary of them. A preview shows a notice instead of the website.
+
+In a study with several languages, each language's website can have its own URL, and the participant gets the one in their language. Put `{versive_token}` in each URL that should open signed in.
+
+The editor saves the study only when a Website Task with a signed launch token uses the same domain. If several Website Tasks with a token use that domain, give them the same **Audience**. The Assistant and the API refuse the same changes, and a change to the Website Task (a new type, deleting it, turning its token off) that would leave a later question's website without a token. These tokens are in the same [token log](#token-log).
+
 ## The token
 
 The token is a JSON Web Token signed with ES256. It expires 5 minutes after it is signed.

@@ -11,7 +11,10 @@ Updates a question. Only the fields you send change, and `props` is **merged** w
 </ParamField>
 
 <ParamField body="content" type="string">
-  New question text. `{{Q:...}}` references are validated (`422` on invalid references).
+  New question text, as plain text. `{{Q:...}}` references are validated (`422` on invalid references). A changed text loses its formatting (bold, italics, links, lists, blank lines); send `formatted_content` instead to keep it. The same text as stored changes nothing.
+</ParamField>
+<ParamField body="formatted_content" type="string">
+  New question text with its formatting, as `formatted_content` in [List questions](/api-reference/questions/list-questions): `<strong>`, `<em>` and `<u>` tags, `[links](https://...)`, `- ` and `1. ` list lines, and a line of only `&nbsp;` for a blank line. Edit that text and keep its tags around what you change. Versive stores the plain text and the editor's formatting from it, so the question keeps its formatting in the editor and for participants. On an `exploratory` question it is stored as plain text. Text without tags removes the formatting. At most 100,000 characters (`422` above that). References are validated as for `content`, including references in a link's address (`[results](https://example.com/?score={{Q:...}})`). With `content` in the same request, the one still as read (as List questions returns it, `null` for plain text) is ignored, so a question read, changed and sent back works; when both carry new text the request fails (`422`).
 </ParamField>
 <ParamField body="interviewer_notes" type="string">Private AI guidance.</ParamField>
 <ParamField body="display_condition_match" type="string">

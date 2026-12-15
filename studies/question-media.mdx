@@ -68,6 +68,8 @@ For task-based prototype testing with automatic completion detection, use the de
 
 On an [AI Question or an Exploratory question](/studies/question-types), the AI interviewer knows which pages the participant opened in a website shown in the secure virtual browser while answering that question, how long they stayed on each, and what each page shows. It uses this to ask more specific follow-up questions, such as what the participant looked for on the pricing page. The first time a study's participants open a page, Versive opens it in its own browser, asks an AI model to describe it, and keeps the description for the rest of the study; the picture is not stored. Versive's browser is not signed in, so a page behind a login is described as it shows to a signed-out visitor. Pages on other websites are not described, and each interview adds at most 30 new pages, each study at most 200. This does not apply to directly embedded prototypes (Figma Make, v0, Lovable, Bolt, Replit, Framer) or to Realtime AI studies.
 
+A website behind your own login can open signed in after a Website Task with a [signed launch token](/studies/signed-launch-tokens#show-the-website-on-later-questions): put `{versive_token}` in the embedded website's URL, on the task's domain. Its pages are not described.
+
 ## Attaching media with the assistant
 
 The AI assistant can attach media for you. In the assistant panel, use the image, video, or PDF button to attach a file, then say where it goes — for example "add this to Q3" or "create a rating question that shows this image inline". The assistant attaches the file to the question with the layout, sizing, and (for videos) autoplay and loop settings you ask for.

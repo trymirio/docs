@@ -1,7 +1,7 @@
 ---
 title: "Set up the MCP server"
 sidebarTitle: "Setup"
-description: "Connect Versive to Claude, ChatGPT, Cursor, Claude Code, Codex, or any other MCP client"
+description: "Connect Versive to Claude, ChatGPT, Copilot Studio, Cursor, Claude Code, Codex, or any other MCP client"
 ---
 
 Every client uses the same server URL:
@@ -112,6 +112,25 @@ permissions.
     ```
 
     Then run `codex mcp login versive` to sign in to Versive and approve access. The Codex CLI and IDE extension share this configuration, so one setup covers both.
+  </Tab>
+  <Tab title="Copilot Studio">
+    Add Versive as a tool on a Microsoft Copilot Studio agent:
+
+    <Steps>
+      <Step title="Add a tool">
+        On your agent's **Tools** page, select **Add a tool → New tool → Model Context Protocol**.
+      </Step>
+      <Step title="Enter the server">
+        Name it "Versive", add a short description, and set the server URL to `https://mcp.getversive.com/mcp`. For authentication, choose **OAuth 2.0** with the type **Dynamic discovery**, then select **Create**.
+      </Step>
+      <Step title="Connect">
+        Select **Create a new connection**, sign in to Versive and approve access, then select **Add to agent**.
+      </Step>
+    </Steps>
+
+    <Note>
+      Copilot Studio refreshes an agent's tool list every 12 to 24 hours and has no manual refresh, so new or changed Versive tools can take up to a day to show up. Copilot Studio can't send empty (null) values, so Versive gives its agents another way to remove a limit or clear a setting, such as a study's quota. You don't need to set anything up for it.
+    </Note>
   </Tab>
   <Tab title="Other clients">
     Versive works with any MCP client that supports **remote servers over Streamable HTTP with OAuth** — just add `https://mcp.getversive.com/mcp` wherever your client accepts a remote MCP server and complete the sign-in when prompted. A legacy SSE endpoint is available at `https://mcp.getversive.com/sse` for older clients.
