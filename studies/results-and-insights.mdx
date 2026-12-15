@@ -7,16 +7,22 @@ Once responses come in, two tabs on the study page do the heavy lifting: **Resul
 
 ## Results
 
-Browse responses in two views:
+Browse responses in two views, picked with **Show** at the top of the page:
 
-- **Transcript view** — a list of interviews with the full conversation transcript alongside. Voice and video interviews include an audio player, video playback, and word-level timestamps.
-- **Grid view** — a spreadsheet with one row per respondent and one column per question, ideal for scanning structured answers.
+- **Transcripts** — a list of interviews with the full conversation transcript alongside. Voice and video interviews include an audio player, video playback, and word-level timestamps.
+- **Table** — one row per response and one column per hidden field and question. The first row sums up each question for the whole view (the most picked answer, the average, the NPS). Click a column's header to sort by it, choose which columns to show from **Columns** (up to 60 questions at a time), and click **Response N** to open its transcript. Email answers are shown here, never on Insights. Screened-out responses are listed only under **Transcripts**.
+
+The view bar at the top works like the one on Insights (see [Filtering](#filtering)), so the same filters and saved views apply on both pages. Use the status menu at its end to show active, archived or screened-out responses.
+
+Each response has a participant number, the same one Reels use: interviews are numbered in the order they started, AI participants included. Filters don't renumber them, so a filtered list can skip numbers.
 
 Each interview shows the transcript, recordings (audio, video, and screen recordings if enabled), uploaded media, respondent details and metadata, duration, word count, tags, and notes. Specialized renderers show prototype task paths, tree test results, and website task sessions.
 
 If a voice answer was transcribed poorly, you can **re-run transcription** — for a single message or the whole interview — directly from the transcript view.
 
 Interviews move through statuses — *open, in progress, paused, processing, closed (complete), screened out,* and *canceled* — and can be archived. A screened-out interview that a [quota cell](/studies/quota-cells)'s **Quota full** action ended is labeled **Quota full**. A response whose participant declined the [consent page](/studies/consent-page) is screened out too, and shows **Declined consent** when you open it. Simulated interviews are labeled with their persona and run number.
+
+On a [diary study](/studies/diary-studies#results), the transcript view's list groups each participant's entries under one title, and each response shows its entry (**Entry 2 of 3**). An open response shows the participant's entries as tabs, where an entry they started opens its response, and can show an AI summary of how their answers changed across entries.
 
 ### Per-interview AI analysis
 
@@ -29,15 +35,17 @@ Every completed interview gets automatic AI analysis:
 
 ## Insights
 
-The Insights tab analyzes the whole study:
+The Insights tab reads as a report of the whole study:
 
-- **Study summary** — an executive overview with key bullets. Each bullet ends with links to the questions it draws on ("Q3, Q7"); hover one to see the themes it cites, or click it to jump to that question. The PDF lists the same questions after each bullet.
-- **Per-question insights** — themes, a summary, and sentiment for each question, with response counts. Each theme shows how many of the question's responses it covers ("12 of 40"), a **Coverage** chip shows the share of responses that carry at least one theme, and a last **Not coded** row counts the responses no theme describes. A question with fewer than 30 responses has a note under its count to read its numbers with care. Themes and summaries are written in the study's language; quotes stay in the participant's own words.
+- **Summary** — the page opens with the study's title, how many people and questions it covers, an overview, and numbered findings. Each finding has a chart of its key number ("17 of 30 used buy-again or past orders") and ends with links to the questions it draws on ("Q3, Q7"); hover one to see the themes it cites, or click it to jump to that question. The PDF lists the same questions after each finding.
+- **Contents** — the menu in the view bar names the part you're reading. Open it to jump to a finding or a question, or step through them with the arrows beside it.
+- **One card per question** — in the study's order and numbered like it (Q1, Q2…). A card shows the question, an open question's own AI summary, how many people answered, and their answers. A choice question that takes several answers says **Multiple answers allowed**. Click a bar, a cell or a theme to see the people behind it, with their answers; **Filter to these N people** adds that as a filter to the page. **See all answers** under the answers lists every one, and the **⋯** menu has the question's link. Messages, external links and calendars show how many people saw them, and an external link also how many opened it. An email question shows how many people left one; the addresses are in Results.
+- **Per-question insights** — themes, a summary, and sentiment for each open question. Each theme shows how many people it covers ("12 of 40"), and a last **No theme** row counts the people no theme describes. Themes and summaries are written in the study's language; quotes stay in the participant's own words.
 - **Charts** — auto-generated visualizations for quantitative questions (multiple choice, rating scales, NPS, star ratings, numbers), including bar charts and heatmaps for matrix questions.
-- **Small bases** — below 30 responses a chart turns grey and shows counts instead of shares. Charts use the study's brand color, and shared links and the PDF show the same charts.
-- **Break down by** — under each choice, rating, NPS, number, matrix rating, ranking and allocation card, split the answers by another question, a Randomizer's arms, a hidden field, or the interview's quality or fraud rating. Each column shows its base, and a cell is highlighted when it differs from the rest of the view at 95% confidence; each measure (the answers, the average, the NPS) is corrected for its own tests (Benjamini-Hochberg). Columns under 30 people are marked as a low base and never highlighted. The breakdown is kept in the page's URL, so a copied link opens with it.
+- **Statistics** — under each rating, star, NPS, number and allocation card: the 95% confidence interval of the average (or of the NPS), the median and the standard deviation, and a number question's range. Below 30 responses the interval is left out. Bars count people ("16 of 30") up to 100 responses and show shares above that. Charts use the study's brand color. The same numbers appear on shared links and in the PDF.
+- **Break down** — on each choice, rating, NPS, number, matrix rating, ranking and allocation card, pick **Break down** to split the answers by another question, a Randomizer's arms, a hidden field, the response's language, or its quality or fraud rating. The table has a **Total** column and a column per group, each with its base. ▲ or ▼ marks a cell that differs from the rest of the view at 95% confidence; each measure (the answers, the average, the NPS) is corrected for its own tests (Benjamini-Hochberg). Groups under 30 people show counts in grey and are never tested; when every group is that small, the card says so. Click a cell to see those people. The breakdown is kept in the page's URL, so a copied link opens with it.
 - **Compare** — when a card is broken down by a Randomizer or by your saved views, turn on **Compare** and pick two columns: each group's value and base, the difference with its 95% confidence interval, and whether it holds after the correction. Two arms of the same Randomizer read as an effect ("Higher with B"); any other pair of groups is an association, never a cause. Groups that share people are flagged and not tested.
-- **Custom insights** — define your own AI analysis prompts ("What pricing objections came up?") and get reusable, reorderable insight views.
+- **Custom insights** — at the end of the page, define your own AI analysis prompts ("What pricing objections came up?") and get reusable, reorderable insight views. When you add one while a saved view is open, pick whether it shows only in that view and its share link (marked **Only in this view**) or in every view. Deleting the saved view deletes its own sections.
 
 ### Quotes with receipts
 
@@ -47,32 +55,34 @@ The same link opens the passage from a shared Insights page, from a report's quo
 
 ### Analysis controls
 
-- **Regenerate** — refresh the summary, a single insight, or everything after new responses arrive.
-- **Scope** — unfinished interviews and simulated interviews (AI users) are left out by default, in Results, Insights and exports. Turn either on from the filters.
+- **Update insights** — when responses came in after the view's AI themes and summary were made, the view bar says how many ("12 new responses") next to **Update insights**, which turns dark. The page stays readable while it updates: the cards it rewrites say **Updating**, and the bar shows how far it got ("3 of 8 questions"), then **Writing the summary**. If an update fails, the earlier themes stay and the page says when they're from, with **Try again**.
+- **Regenerate** — refresh a single question's themes with **Regenerate themes** in its **⋯** menu, or a custom insight with **Regenerate** in its own. **Regenerate summary**, under the findings, rewrites the summary from the questions' current themes; a view without a summary has **Write summary**.
+- **Scope** — unfinished interviews and simulated interviews (AI users) are left out by default, in Results, Insights and exports. To count them, click the response count in the view bar ("315 responses") and turn on **Unfinished responses** or **AI test responses**; each shows how many it adds. While either is on, the count stays highlighted.
 
 ## Filtering
 
-Filter both Results and Insights by:
+Results and Insights share a view bar: the saved view you're on, **Filter**, and how many responses match.
 
-- Question answers (equals, includes, greater/less than) on quantitative types, and the categories used on a Text Highlight question (highlighted, not highlighted)
-- Metadata fields (including [hidden fields](/studies/launch-and-sharing#hidden-fields--participant-tracking) from your links)
-- Interview status — completed, archived, screened out
-- Simulated vs. real interviews
-- [Split-test arm](/studies/split-tests) — compare variants in studies with a randomizer
-- [Quota cell](/studies/quota-cells) — the responses in one cell of a quota, such as Women × 18-34
+Click **Filter** to open the condition editor. Each condition is one line: pick a field, how to compare it (*is any of*, *is between*, *is answered*…), then its values; the count next to each value says how many people have it in the current view. **Add condition** adds a line; on the second line, pick **and** to keep responses that match every condition or **or** to keep those that match any. **Add condition group** adds a box of conditions with its own rule: **Any**, **All** or **None of the following are true**. The editor shows how many responses match as you build the filter, and the page updates when you close it. **Clear all** removes every condition. A filter holds up to 20 conditions.
 
-Filters support multiple values.
+While a filter is on, the button says what it filters by ("Filtered by Q1, Q3 and country"); click it to change the filter. You can filter by:
 
-On the Insights page you can also:
+- **Questions** — the answers to choice, rating, NPS, star, number, date, matrix, ranking, allocation, tree test, prototype and image questions (a matrix row, a ranking option or a tree test task is picked in the same step), whether people answered an open question or what their answer contains, and whether they uploaded a file to an upload question. Scales offer shortcuts such as the top two points or NPS promoters.
+- **Hidden fields** — the [hidden fields](/studies/launch-and-sharing#hidden-fields--participant-tracking) from your links.
+- **Randomizers** — a [split test](/studies/split-tests)'s arm.
+- **Loops** — whether people reached an item of a loop.
+- **Quotas** — the responses in one [quota cell](/studies/quota-cells), such as Women × 18-34.
+- **Response** — its language, quality rating, fraud rating and finish date, and on a [diary study](/studies/diary-studies) its **Diary entry**.
 
-- **Combine conditions** — group conditions, choose whether a group must match **all** or **any** of them, and turn on **Not** to exclude a group. Several groups combine the same way. Quota cell and **Loop** filters work only with plain filters: one group that matches **all**, without **Not** or the fields below.
-- **Filter on more fields** — a matrix row, a ranking option or an allocation option (by its value), a date question, and each interview's quality rating, fraud rating or finish date.
-- **See the match count** — the filter panel shows how many people the filters match before you apply them ("Matches 210 of 315 people").
-- **Save views** — save the filters, switches and each card's breakdown under a name, then open the view from the header. Anyone who can see the study's results opens it with the same numbers; Viewers can open saved views but not save them. Each view gets its own AI themes and summary when you click **Update insights** on it.
+Questions you can't filter by are listed, greyed, under **Can't filter by**.
+
+### Saved views
+
+Open the menu at the start of the view bar to switch between **All responses** and your saved views, each with its count. When you change the filters, the switches or a card's breakdown, the menu reads **Edited**. **Save current view** in the same menu keeps them under a name, and so does **Save as view** at the bottom of the filter editor, with the filter you're building; **Manage views** renames or deletes them (up to 10 per study), and asks before deleting one. It also marks each view whose share link is on as **Shared**, with **Turn off link** next to it. Everyone who can see the study's results opens a view with the same numbers; Viewers can open saved views but not save them. Each view gets its own AI themes and summary when you click **Update insights** on it.
 
 ## Sharing insights
 
-Share the Insights page with a public link from its share button. The link shows the view you shared it from, with its filters and switches, and visitors can't filter it. Unfinished interviews are never included, even when the view includes them. Until you update insights for that view, the link shows the study's earlier AI themes and summary, which can still count unfinished interviews and AI users, with a note saying so; quotes from those interviews are left out. A view with filters shows no AI themes or summary until you update insights for it. Sharing again from another view updates the link, for everyone who has it. To protect participants, a shared view with fewer than 5 responses shows nothing, questions with fewer than 5 responses in it are hidden (a looped question while any of its items has fewer than 5), and so is the executive summary while any question is hidden. Randomizer branch counts are left out while any branch has fewer than 5 people. Turn sharing off to revoke the link.
+Share the Insights page with a public link from **Share** in the view bar, which reads **Shared** while the link is on. The link shows the view you shared it from, with its filters and switches, and visitors can't filter it. Unfinished interviews are never included, even when the view includes them. Until you update insights for that view, the link shows the study's earlier AI themes and summary, which can still count unfinished interviews and AI users, with a note saying so; quotes from those interviews are left out. A view with filters shows no AI themes or summary until you update insights for it. Sharing again from another view updates the link, for everyone who has it. A saved view has a link of its own: share it while the view is open, and the link always shows the view as saved, so changes you save to the view show on it and deleting the view turns the link off. Each saved view's link is turned on and off on its own, so you can send different people different views. To protect participants, a shared view with fewer than 5 responses shows nothing, questions with fewer than 5 responses in it are hidden (a looped question while any of its items has fewer than 5), and so is the executive summary while any question is hidden. Randomizer branch counts are left out while any branch has fewer than 5 people. Turn sharing off to revoke the link.
 
 ## Reports
 
@@ -85,7 +95,7 @@ For a short video of a study's findings with clips from your participants, make 
 ## Exports
 
 - **PDF** — formatted reports with a cover page, executive summary, custom insights, and per-question pages with charts and data tables. Optimized for large studies (1,000+ responses).
-- **CSV** — raw response data, sanitized for Excel compatibility. Each row starts with the interview's status and progress, whether it's a simulated interview, and its AI summary with the quality and fraud ratings and their reasons. Multi-select multiple choice answers export as one column per option (cell filled when selected, blank when not, plus an *Other* column when free-text entries are enabled) — the same fan-out matrix, ranking, and allocation questions use — so per-option pivots work directly in Excel. An allocation question with **custom options** turned on adds two last columns: *Custom options (total)*, the sum of the values a participant gave to their own options, and *Custom options*, their names and values as text. The two columns are exported only while the setting is on. A study with [quota cells](/studies/quota-cells) adds a `Quota cell: <quota name>` column per quota, naming the participant's cell, and a `quota_outcome` column that reads `quota_full` for responses a **Quota full** action ended. Each AI theme of an open question adds a column after the questions (*Q4. … – theme: Lower cost*): 1 when the interview carries the theme, 0 when it doesn't. The themes are the Insights page's current ones for its default view (finished interviews, no AI users).
+- **CSV** — raw response data, sanitized for Excel compatibility. Each row starts with the interview's status and progress, whether it's a simulated interview, and its AI summary with the quality and fraud ratings and their reasons. Multi-select multiple choice answers export as one column per option (cell filled when selected, blank when not, plus an *Other* column when free-text entries are enabled) — the same fan-out matrix, ranking, and allocation questions use — so per-option pivots work directly in Excel. An allocation question with **custom options** turned on adds two last columns: *Custom options (total)*, the sum of the values a participant gave to their own options, and *Custom options*, their names and values as text. The two columns are exported only while the setting is on. A study with [quota cells](/studies/quota-cells) adds a `Quota cell: <quota name>` column per quota, naming the participant's cell, and a `quota_outcome` column that reads `quota_full` for responses a **Quota full** action ended. Each AI theme of an open question adds a column after the questions (*Q4. … – theme: Lower cost*): 1 when the interview carries the theme, 0 when it doesn't. The themes are the Insights page's current ones for its default view (finished interviews, no AI users). A [diary study](/studies/diary-studies) adds the `entry_number` and `participant_key` columns after the question, theme and quota columns, before the metadata columns.
 
 ### Telling repeated questions apart
 

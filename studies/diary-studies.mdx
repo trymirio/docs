@@ -1,0 +1,115 @@
+---
+title: "Diary studies"
+description: "Ask each participant to come back for several short entries over days, and read their entries together"
+---
+
+A diary study asks each participant to answer your study several times over days. Each time is an *entry*: its own response, numbered Entry 1, Entry 2, and so on. Versive opens each entry on the schedule you set, can email the participant when it opens, and shows a participant's entries together in Results.
+
+Diary studies are available to organizations on the Enterprise plan; [talk to sales](https://www.getversive.com/demo?intent=enterprise) to get access.
+
+## Turn it on
+
+Open **Settings → General**. Under **Study format**, choose **Diary** instead of **One response**. Then set the schedule:
+
+| Setting | Options |
+| --- | --- |
+| **Each participant answers … entries** | 2 to 30. |
+| **Entries open every … after the participant finishes entry 1** | 1, 2, 3, 5, 7 or 14 days. |
+| **Entries open at …** | **the time entry 1 was finished**, or a time of day, on the hour. See [When each entry opens](#when-each-entry-opens). |
+| **Each entry stays open …** | **until the next one opens**, or for 12 hours, 1 day, 2 days or 3 days, when that is shorter than the time between entries. |
+| **Minimum gap between entries** (under **More options**) | **No minimum**, or 4, 8 or 12 hours or 1 day, when that is shorter than the time between entries. It is the least time from finishing one entry to the next one opening. |
+
+Under the entry count, a line says what each entry uses: see [Billing](#billing).
+
+The first time you choose **Diary**, the schedule starts at 5 entries, one a day, each open until the next one opens, at least 12 hours apart. Going back to **One response** keeps the schedule, so choosing **Diary** again brings it back.
+
+**Study format** shows in Enterprise organizations. A study that is already a diary shows it in any organization, so it can go back to one response. A study with a Prolific or Respondent panel can't become a diary, because panel participants answer once: delete the study's panels first, or use another study. For the same reason, a diary can't recruit a panel in the **Recruit** tab.
+
+## How participants come back
+
+The same link opens every entry of a participant:
+
+- **Their personal link** from **Launch → Send**.
+- **The study link with your unique identifier**, when the study has a [Unique identifier](/studies/settings#sharing--participants): `…/s/{studyId}?uid=value`.
+
+A study link without either can't start a diary. So on a diary, **Launch → Link** has no study link to copy. It says each participant needs their own link, and **Send personal links** opens **Send**. When the study has a unique identifier such as `uid`, **Make a link from a participant's uid** makes the study link for one participant's value.
+
+An identifier value is not a secret. Anyone with a participant's value can start or continue that participant's open entry, and can see that the participant takes part. When taking part must stay private, send personal links.
+
+## When each entry opens
+
+- Entry 1 is open from the start.
+- When a participant finishes entry 1, their schedule starts: entry 2 opens one interval later, entry 3 two intervals later, and so on.
+- With an opening time, each entry opens on its day at that time. For example, with one day between entries and 7pm, a participant who finishes entry 1 on Monday at 9am gets entry 2 on Tuesday at 7pm. The time is in the participant's time zone when their participant data has a `timezone` (for example `America/New_York`), otherwise in the time zone the setting shows.
+- An entry opens at its time, or later when the participant finished the previous entry less than the minimum gap before.
+- An entry stays open for the time you chose, never past the next entry's time. With **until the next one opens**, or a time as long as the time between entries, it stays open until the next entry's time, also on a day when the clocks change. An entry the participant started stays open until they finish it.
+- A missed entry keeps its number and opens again at the next entry's time. Nobody drops out.
+
+A participant screened out in an entry gets no later entries.
+
+On **Launch → Send**, **Delete link** ends a participant's diary: their entries not yet finished are canceled, and finished entries stay. An Editor's **Delete link** cancels only invitations nobody has started yet. A finished entry can't be paused or reopened.
+
+## What participants see
+
+Each line below shows in the participant's language. Times show in their browser's time zone.
+
+- **The welcome screen** — on entry 1, a note says what they sign up for: *This is entry 1 of 5. Time between entries: 1 day.* On a later entry, it says which entry it is and until when it is open: *Entry 2 of 5 · open until Wednesday, December 9 at 7:00 PM*.
+- **While they answer** — the header shows the entry under the study's name: *Entry 2 of 5*.
+- **At the end of an entry** — under the end message, a line says what comes next: *Entry 1 of 5 done. Entry 2 opens on Wednesday, December 9 at 7:00 PM.* When the next entry is open already, **Start entry 2** opens it. The list of their entries follows. After the last entry, *That was your last entry.* takes the place of the end message's text, which shows after every entry. The end message's button stays, and the list follows.
+- **Before the next entry opens** — their link shows the study's title and logo, **Your next entry isn't open yet**, when the next entry opens, and the list of their entries.
+- **The list of entries** (**Your entries**) — an entry done shows its day, and the next entry shows when it opens or until when it is open. Later entries show a day only, because a missed entry or the minimum gap can still move them.
+- **An entry already started** — a personal link asks **Continue entry 2?**, with **Start entry 2 again** as the other choice. An entry answered with the unique identifier can only be continued, never started again: the identifier link asks **Continue entry 2?** in any browser. Before the participant's first answer in it, the browser that started it continues it. A start from another browser starts the entry again, since nothing in it was answered.
+- **The unique identifier in another browser** — anyone can type an identifier value, so only a browser that started one of the participant's entries shows which entry comes next, its times and their entries. In another browser, an entry with an answer is continued as above; otherwise the welcome screen shows the note of entry 1, and its start button opens the entry that is due. Before the next entry opens, and after the last entry, the start button leads to **No entry is open right now**, with no time or list. Personal links show everything in any browser.
+
+## Entry emails
+
+Your invite from **Launch → Send** brings each participant to entry 1. On a diary, the **Review & Send** step also has **Email each diary entry when it opens**, on by default. Versive then emails each participant of that send their personal link when each of their entries 2 to the last opens, once they finish entry 1.
+
+- **Templates** — the built-in **Entry is open (built-in)** template is chosen by default. It says which entry is open and until when, with the personal link. The subjects of the built-in templates start with the study's title from **Settings → Branding**, so two diaries in one inbox differ: *Commute diary: Your next diary entry is open*. You can choose one of your own [email templates](/platform/templates#email-templates) instead, and a different one for each of the study's languages.
+- **Merge fields** — templates can use `entry_number` and `entries_total`, and `entry_closes_at`: when the entry's opening ends, in the participant's time zone when known, for example *December 9, 2026 at 9:00 PM (Europe/Lisbon)*.
+- **Reminders** — up to 2 reminders to people who haven't finished an entry, every 2, 4, 6, 8 or 12 hours, with the built-in **Entry reminder (built-in)** template or your own.
+- **When** — in the send window of the automatic reminders when they are on, otherwise in the block's own window (9am to 5pm by default). Both use the participant's time zone when their participant data has a `timezone`. Versive looks for due emails every 15 minutes.
+- **Preview** — **Review & Send** shows the email a later entry brings, with entry 2 as the example.
+- **When they stop** — a missed entry is emailed once more when it opens again. Entry emails stop once a participant misses an entry twice in a row, finishes the diary, is screened out, unsubscribes or bounces, or their link is paused or deleted. Their link keeps working.
+
+Each entry email and reminder counts against your monthly email allowance. **Review & Send** shows how many emails the send can use over the diary, invites included.
+
+## What the AI interviewer remembers
+
+When an entry started from a personal link finishes, Versive keeps a short recap of it: up to 3 sentences the participant said, word for word. Sentences addressed to the AI interviewer itself, for example a request to end the interview, are left out. The AI interviewer of the participant's later entries reads those sentences, so a follow-up question can build on what they said before. The last entry gets no recap, since no entry comes after it. Entries started with a unique identifier get none, because anyone can type an identifier value. In a folder with a [transcript retention policy](/platform/folders-and-permissions#interview-data-retention), the recap is deleted along with the transcript.
+
+## Questions on some entries only
+
+A question's display logic can read which entry the interview is. Under **Show when**, choose **Entry number**, then *is*, *is not*, *is at least* or *is at most*, and an entry or **The last entry**. For example, show a wrap-up question only when the entry number *is* **The last entry**. See [Logic](/studies/logic#conditions-on-url-parameters-and-quotas).
+
+To check what each entry shows, open the [preview](/studies/launch-and-sharing#preview-test-it-yourself) and choose an entry in the bar at the top, for example **Entry 3 of 5**. The preview starts again as that entry, from its first question.
+
+## Quotas
+
+A participant counts once toward quotas: on entry 1. Later entries from their personal link never check a quota, so a quota that fills up doesn't turn them away. The study link with your unique identifier checks quotas on every entry, because anyone can type an identifier value. Once a quota is full, it turns away later entries from that link too, at the start or at the answer the quota counts. For a diary with a quota, send personal links from **Launch → Send**. On a diary with a unique identifier, **Settings → Sharing** says this under **Quota**.
+
+## Results
+
+- **Each participant's entries together** — the transcript view's list groups each participant's entries under one title: their value of the study's unique identifier, else the email, name or code of their personal link. An AI user without these is titled **AI user**, and any other response without them **Anonymous participant**. Each response shows its entry under its number, for example **Entry 2 of 3**. The header counts both, for example **3 participants · 5 entries**.
+- **Filtering** — click **Filter** in the view bar, choose **Diary entry** (under **Response**), then an entry, to see that entry's responses only. The filter works on Insights too.
+- **One participant's entries** — an open response shows the participant's entries as tabs, with the one on screen marked. An entry that isn't complete shows its status, for example **In Progress** or **Not Started**. Select an entry the participant started to open its response.
+- **A summary across entries** — the response's summary button offers **This entry** or **All of this person's entries**. The second asks the AI how the participant's answers changed from entry to entry, written in the study's default language. The summary is saved and shows under the entry's summary on each of their entries, headed with the entries it read, for example **Across entries 1, 2, 3**. A new summary replaces it. It isn't offered on surveys or to Viewers, and needs a plan with AI credits.
+- **Insights** — each theme says how many of its responses come from each entry, for example **Entry 1: 2 · Entry 2: 1**. Themes made before show no split until you update insights.
+- **CSV export** — adds the columns `entry_number` and `participant_key` (the same value on every entry of one participant).
+- **Notifications** — email and Slack notifications of a new response say which entry it is.
+
+Insights count entries as responses: a participant who answered 3 entries is 3 responses. The projects list counts participants instead: each participant once, and as complete once their entry 1 is complete.
+
+## Billing
+
+Each entry counts as one completion: 1 AI credit (2 in the Voice to voice Realtime conversation mode), or 1 survey response on a survey. For example, 100 participants who answer 5 entries each use 500 AI credits. **Settings → General** says this under the entry count, for the study's type and conversation mode.
+
+## AI simulations
+
+On a diary study, each [simulation](/studies/launch-and-sharing#simulate-ai-test-participants) run answers every entry, one after the other.
+
+## With the assistant, MCP and the API
+
+- **Settings** — the assistant and [MCP](/mcp/tools) can make a study a diary, take it back to one response, and change its schedule. `edit_study_settings` takes `study_format` (`diary` or `single`) and `diary` with `entries`, `every_minutes`, `window_minutes` (`0` keeps each entry open until the next one opens), `min_gap_minutes`, `open_time` (for example `19:00`; it needs whole days between entries) and `time_zone` (for example `America/New_York`, used when the participant's data has none).
+- **One participant's entries** — `list_interviews` takes a `participant_key` to list one participant's entries, and the [API's](/api-reference/introduction) interview list takes the same `participant_key` filter.
+- **Counts** — `get_study_stats` adds a diary block: how many participants, how many finished every entry, and each entry's responses by status.

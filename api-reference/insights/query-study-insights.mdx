@@ -4,7 +4,7 @@ api: "POST /studies/{id}/insights/query"
 description: "One question's numbers for any slice, with AND/OR/NOT filters and up to two breakdowns"
 ---
 
-Computes one measure for a view: a question (optionally one of its items), a metric, a filter tree and up to two dimensions to split by. Each row carries its counts, a 95% interval and, with a breakdown, a test of that segment against the rest of the view, corrected for the number of tests in the table (Benjamini-Hochberg).
+Computes one measure for a view: a question (optionally one of its items), a metric, a filter tree and up to two dimensions to split by. Each row carries its counts, a 95% interval and, with a breakdown, a test of that segment against the rest of the view, corrected for the number of tests in the table (Benjamini-Hochberg). A group of fewer than 30 people gets counts only: no interval (`ci: null`) and no test.
 
 Requires the `interviews:read` scope and access to the study's results. An MCP connection can filter or split by hidden fields only when the organization shares participant metadata with AI apps. [Get insights capabilities](/api-reference/insights/get-insights-capabilities) lists the metrics and operators each question type takes.
 
@@ -12,20 +12,20 @@ Requires the `interviews:read` scope and access to the study's results. An MCP c
   The study ID.
 </ParamField>
 <ParamField body="measure" type="object" required>
-  `{ question_id, item, metric }`. `item` is one matrix row, ranking option or tree test task (omit for every item). `metric` is `distribution` (default), `mean`, `median`, `top_box` (the top two points of a scale), `bottom_box` (the bottom two), `nps` or `rate`.
+  `{ question_id, item, metric, within, bucket, top }`. `item` is one matrix row, ranking option, tree test task or text highlight category (omit for every item). `metric` is `distribution` (default), `mean`, `median`, `top_box` (the top two points of a scale), `bottom_box` (the bottom two), `nps`, `rate`, `top_n` (the share who ranked an option in their top N), `first` (the share who ranked it 1st), `phrase` (a text highlight category's phrases) or `area` (the image click areas people clicked). `within` picks one criterion of a ranking with matrix or one column of an allocation with matrix (required for both). `bucket` counts date answers per `day`, `week` or `month`. `top` is the N of `top_n` (default: the question's rank limit).
 </ParamField>
 <ParamField body="breakdown" type="array">
-  Up to two dimensions to split by, e.g. `[{"kind": "metadata", "key": "country"}]`. A dimension is `{ kind, key, item }` with `kind` one of `question` (an answer), `metadata` (a hidden field), `path` (a Randomizer's branch) or `interview` (`quality`, `fraud`, `finished`, `language`, `status`).
+  Up to two dimensions to split by, e.g. `[{"kind": "metadata", "key": "country"}]`. A dimension is `{ kind, key, item }` with `kind` one of `question` (an answer), `metadata` (a hidden field), `path` (a Randomizer's branch) or `interview` (`quality`, `fraud`, `finished`, `language`, `status`). In a filter, `kind` can also be `loop` (the people who reached one item of a loop: `key` is the loop group, `item` the item key) or `quota` (the people in one quota cell: `key` is the quota group, `values` its level indexes). Loops and quotas only filter; they don't split.
 </ParamField>
 <ParamField body="view" type="object">
-  `{ filter, isArchived, includeIncompleteTranscripts, includeSimulatedInterviews }`. `filter` is a tree: `{ all: [...], any: [...], negate }` whose parts are groups or conditions `{ dim, op, values }`. Operators are `any_of`, `none_of`, `all_of`, `exactly`, `between`, `gt`, `gte`, `lt`, `lte`, `answered` and `not_answered`. At most 3 groups deep and 20 conditions.
+  `{ filter, isArchived, includeIncompleteTranscripts, includeSimulatedInterviews }`. `filter` is a tree: `{ all: [...], any: [...], negate }` whose parts are groups or conditions `{ dim, op, values }`. Operators are `any_of`, `none_of`, `all_of`, `exactly`, `between`, `gt`, `gte`, `lt`, `lte`, `answered`, `not_answered` and `contains` (a text answer holds these words, case ignored). On a media upload question, `answered` and `not_answered` read whether people uploaded a file. At most 3 groups deep and 20 conditions.
 </ParamField>
 
 ### Response
 
 <ResponseField name="bases" type="array">`{ segment, n, answered }`: people in the view (and in each segment), and how many answered the measure.</ResponseField>
-<ResponseField name="rows" type="array">`{ item, option, segment, k, n, value, ci, sd, min, max, p, sig }`. `value` is a share from 0 to 1 (distribution, top_box, bottom_box, rate), the mean or median, or the NPS. `sd`, `min` and `max` come with a mean. `sig` is `up` or `down` only when the corrected `p` is under 0.05.</ResponseField>
-<ResponseField name="warnings" type="array">`{ code: "low_base", segment }` for bases under 30. Groups with fewer than 5 people get no test.</ResponseField>
+<ResponseField name="rows" type="array">`{ item, option, segment, k, n, value, ci, sd, min, max, p, sig }`. `value` is a share from 0 to 1 (distribution, top_box, bottom_box, rate), the mean or median, or the NPS. `sd`, `min` and `max` come with a mean. `sig` is `up` or `down` only when the corrected `p` is under 0.05. Ranks are better when lower, so on a ranking's `mean` or `median`, `up` means a lower average rank.</ResponseField>
+<ResponseField name="warnings" type="array">`{ code: "low_base", segment }` for groups under 30 people, which get no test and no interval (`ci: null`).</ResponseField>
 <ResponseField name="tests" type="integer">How many tests the correction covered.</ResponseField>
 
 <RequestExample>

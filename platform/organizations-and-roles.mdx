@@ -5,6 +5,10 @@ description: "Workspaces, members, and organization-level permissions"
 
 An **organization** is your team's workspace — it owns all studies, AI tests, personas, templates, billing, and API keys. Each account works in one organization.
 
+## Signing up
+
+Sign up with your work email or a personal address such as Gmail or Outlook. Temporary (disposable) email addresses can't be used to sign up and create an organization. Someone invited to an organization can still sign up with the invited address, and anyone who already has an account can log in as usual.
+
 ## Inviting members
 
 Owners and admins can invite teammates by email from the organization settings. Members sign in with email/password or Google, and can secure their account with **multi-factor authentication** (TOTP authenticator apps). The number of seats is set by your plan: members and pending invitations use a seat, except Viewers. When every seat is in use you can still invite Viewers, and changing a Viewer to another role needs a free seat.
@@ -12,6 +16,17 @@ Owners and admins can invite teammates by email from the organization settings. 
 Someone who already has a Versive account opens the invitation, logs in with the invited email, and confirms. If their account is in an empty organization of its own, they leave it and join the organization that invited them. An organization counts as empty when they are its only member; it has no studies, AI tests, personas, folders, audiences, custom templates, reports, pending invitations, connected integrations, enabled webhooks, active organization API keys, or single sign-on domain; and it isn't on a trial or a paid plan. Any other account isn't moved automatically; contact support to move it.
 
 If Google sign-in fails, Versive shows a general sign-in error. Retry signing in; if the problem continues, contact support.
+
+## Multi-factor authentication
+
+To turn it on, open **Account** from the menu under your name, choose **Configure** under **Multi-Factor Authentication**, scan the QR code with your authenticator app (or type in the setup key shown under it), and enter the code the app shows.
+
+After that, logging in has two steps. First log in as usual, with a login code by email, your password, or Google. Then Versive asks for the 6-digit code from your authenticator app. This is a different code from the one we email you.
+
+- If the code is wrong, Versive says so and you can enter the app's current code again.
+- You can type or paste the code with or without the space in the middle.
+- If you leave at this step, the login page asks for the authenticator code again when you come back.
+- If you can't get a code, choose **Use a different account** to log out and go back to the login form.
 
 ## Organization roles
 
