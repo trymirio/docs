@@ -1,0 +1,30 @@
+---
+title: "Get the study tree"
+api: "GET /question-groups/tree"
+description: "A study's questions, groups and randomizers as one outline, with each group's settings"
+---
+
+Returns the study as one outline in study order, the same one Versive's Assistant reads: each group with its settings, each randomizer with its arms, and each question with its number and ID. A group's line names its Repeat and Randomize settings, for example `· repeats for 4 items · randomize: 2 of 4 · fill evenly`, and the children of a group set to One show their share. A repeating group over a list also lists its items with their IDs. When that group is set to One, each item shows its share instead, because each participant gets one item and answers every question in the group for it.
+
+<ParamField query="study_id" type="string" required>The study ID.</ParamField>
+
+### Response
+
+<ResponseField name="study_id" type="string">The study ID.</ResponseField>
+<ResponseField name="tree" type="string">The outline, one line per group, randomizer, arm and question, indented by depth.</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl "https://api.getversive.com/api/v1/question-groups/tree?study_id=9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b" \
+  -H "Authorization: Bearer $VERSIVE_API_KEY"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "study_id": "9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b",
+  "tree": "  Q1 (question_id: 5c1d...): [multipleChoice] How often do you buy packaged snacks?\n  Group \"Price test\" (group_id: d4e5...) · randomize: 1 of 2 · fill evenly\n    Q2 (question_id: a1b2...): [multipleChoice] Would you pay $10 a month? · share 70%\n    Q3 (question_id: a1b2...): [multipleChoice] Would you pay $12 a month? · share 30%"
+}
+```
+</ResponseExample>

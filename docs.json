@@ -54,8 +54,10 @@
               "studies/logic",
               "studies/question-quotas",
               "studies/quota-cells",
+              "studies/groups",
               "studies/split-tests",
               "studies/diary-studies",
+              "studies/repeated-studies",
               "studies/tutorial-page",
               "studies/consent-page",
               "studies/ai-interviewer",
@@ -145,6 +147,7 @@
             "group": "Question groups",
             "pages": [
               "api-reference/question-groups/list-question-groups",
+              "api-reference/question-groups/question-group-tree",
               "api-reference/question-groups/create-question-group",
               "api-reference/question-groups/update-question-group",
               "api-reference/question-groups/move-questions",
@@ -194,6 +197,15 @@
               "api-reference/interviews/get-interview-by-vid",
               "api-reference/interviews/get-interview-media",
               "api-reference/interviews/update-interview"
+            ]
+          },
+          {
+            "group": "Clips",
+            "pages": [
+              "api-reference/clips/list-clips",
+              "api-reference/clips/get-clip",
+              "api-reference/clips/create-clip",
+              "api-reference/clips/get-clip-link"
             ]
           },
           {

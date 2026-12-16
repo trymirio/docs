@@ -11,9 +11,9 @@ Versive offers 20+ question types organized into four groups: **Open response**,
 
 ## Several questions on one page
 
-By default participants see one question at a time. To show several together, choose **Add page** in the study builder's add menu, or turn on **Show on one page** in a group's settings. Participants then see all the page's questions stacked on one screen and answer them with a single **Next**. The page's name, if you give it one, shows as its heading, translated like the rest of the study. Pages work in every study mode except voice-to-voice, where the interviewer still asks them one at a time.
+By default participants see one question at a time. To show several together, choose **+** → **Add group** → **Page** in the study builder, or set a group's **Layout** to **One page**. Participants then see all the page's questions stacked on one screen and answer them with a single **Next**. The page's name, if you give it one, shows as its heading, translated like the rest of the study. Pages work in every study mode except voice-to-voice, where the interviewer still asks them one at a time.
 
-- **Question types** — a page can hold Multiple Choice, Rating Scale, Matrix Rating Scale, Matrix Selection, NPS, Star Rating, Number, Date, Email, Short Text, Open Text, Ranking, Matrix Ranking, Allocation, Matrix Allocation, and Message. It can't hold groups or randomizers, and a question on a page can't have a Figma prototype, an embedded website or HTML file, or an AI follow-up. Open Text answers on a page are typed, not recorded.
+- **Question types** — a page can hold Multiple Choice, Rating Scale, Matrix Rating Scale, Matrix Selection, NPS, Star Rating, Number, Date, Email, Short Text, Open Text, Ranking, Matrix Ranking, Allocation, Matrix Allocation, and Message. It can't hold groups or randomizers, or show just one of its questions, and a question on a page can't have a Figma prototype, an embedded website or HTML file, or an AI follow-up. Open Text answers on a page are typed, not recorded.
 - **Required questions** — when the participant selects **Next** with a required question unanswered, the page points to each one and scrolls to the first. The footer shows how many required questions are left; optional questions are marked **Optional**.
 - **Media** — a question's image, video, or PDF shows inline under it, whatever its layout setting.
 - **Going back** — participants can go back to a page, where their answers are kept, and change them. As with a single question, a change that affects branching or which questions show later sends them on from the page again; any other change keeps the answers they gave after it.
@@ -30,7 +30,7 @@ The signature Versive question: an open-ended question where the AI interviewer 
 
 | Setting | Description |
 | --- | --- |
-| Limit follow-up questions | Cap the number of AI follow-ups (1–10, default 5 when enabled). Leave off for unlimited. |
+| Limit follow-up questions | Cap the AI follow-ups after the participant's first answer (1–10, default 5 when enabled). Leave off for unlimited. |
 | Add instructions | Guidance shown to the AI interviewer for this question (also displayed as a subtitle to participants). |
 | Interviewer notes | Private notes that steer the AI's probing — Versive can also suggest these automatically. |
 | Duration tracker | Show an on-screen timer with a target response window (`min`/`max` duration). The timer is yellow before the minimum, green in range, and red from the maximum on. |
@@ -38,7 +38,7 @@ The signature Versive question: an open-ended question where the AI interviewer 
 
 ### Exploratory
 
-A goal-driven, multi-turn AI conversation. Instead of a fixed question, you give the AI a **research goal** and a **turn budget** (default 8 turns), and it explores the topic conversationally until the goal is covered or the budget runs out.
+A goal-driven, multi-turn AI conversation. Instead of a fixed question, you give the AI a **research goal** and a **turn limit** (default 8 turns, counting the AI's opening question), and it explores the topic conversationally until the goal is covered or the budget runs out.
 
 Exploratory questions support the same **duration tracker** settings as AI Questions:
 
@@ -85,12 +85,12 @@ Single- or multi-select from a list of options.
 
 | Setting | Description |
 | --- | --- |
-| Multi-select | Allow choosing more than one option, with an optional **max selections** limit. |
+| Multi-select | Allow choosing more than one option. Turn on **Limit selections** to cap how many participants can pick. |
 | Display format | Single-select only: show options as the classic list, or collapse long option lists into a **dropdown**. |
 | Columns | Show the list in **one**, **two** or **three** columns, or **Automatic** (one column up to 10 options, two up to 20, three above 20). The order reads down each column, then across. Phones always show one column. |
 | Searchable | Adds a search box: above the list, or inside the dropdown. Participants type part of an option to find it; case and accents don't matter. Options picked before a search stay picked. |
 | Exclusive options | Multi-select only: mark options like "None of the above" as exclusive — picking one clears every other selection, and picking any other option clears it. |
-| Include "Other" | Adds a free-text "Other" option, with an optional character limit for the field. |
+| Include "Other" | Adds a free-text "Other" option, with an optional character limit for the field. **Other label** replaces the word participants see, for example "Something else (please explain)"; leave it empty to show "Other" in the participant's language. Results and exports still call it Other. |
 | Randomize order | Shuffle option order per participant to avoid order bias. |
 | Anchor position | With Randomize on: anchor an option so it keeps its place in the list while the other options shuffle, for example "None of these" last or "All of these" first. Each participant's order stays the same when they go back. Set anchors in the default language; translations keep them. "Other" always stays after the list. |
 
@@ -104,8 +104,8 @@ Participants answer by tapping a picture, and can enlarge a picture first. Use i
 | None of these | Always there, always last, with no picture. You can rename it. |
 | Randomize order | On by default. Only the pictures shuffle. |
 | Anchor position | With Randomize on: anchor a picture so it keeps its place while the other pictures shuffle. Set anchors in the default language. |
-| Multi selection | Allow choosing several pictures, with an optional **max selections** limit. None of these clears the others. |
-| Include "Other" | Adds a free-text "Other" answer below the pictures. |
+| Multi selection | Allow choosing several pictures. Turn on **Limit selections** to cap how many participants can pick. None of these clears the others. |
+| Include "Other" | Adds a free-text "Other" answer below the pictures. **Other label** replaces the word participants see, as on Multiple Choice. |
 | Picture size | Small, Medium, or Large show 4, 3, or 2 columns on a desktop. Phones always show 2 columns. |
 | Show answer text | Show each answer's text under its picture. |
 
@@ -165,9 +165,13 @@ With the limit on, every slider runs from 0 to the total. With the limit off, ev
 
 Turn on **N/A option** to add a box at the end of each option row, with your own text in **N/A label** (for example "Unable to assess"; empty shows "N/A"). A participant enters a value or ticks the box, never both: ticking it clears and disables that option's field (or its slider). An option answered N/A counts as answered, adds 0 to the total, and skips the range and any check against an earlier answer; with the limit on, the other options must still add up to the total, and when every option is N/A there is nothing left to allocate. Answers store `"N/A"` for that option. Results and exports show your label, and Insights leave N/A out of the averages and show how many participants answered N/A per option.
 
+To give the whole question one box instead, set **N/A box** to **Whole question** (for example "No current maintenance treatment"). One box shows under the options. Ticking it clears and disables every option, and the question counts as answered: the total, the range and the checks don't apply. Answers store `"N/A"` for every option and for the total. The interview detail shows your label, the Results table shows N/A once, and Insights count the answer as N/A on each option and leave it out of the total. Logic can test it with **Total** **Is N/A**.
+
 ### Matrix Allocation
 
 A grid of values: **rows** are the things being split, **columns** are scenarios or time points (up to 8), and each column is filled in on its own. With **Has allocation limit** on (the default), every column must add up to the **total allocation** (default 100), and participants see a live total under each column. With the limit off, each cell is a separate value, an optional **range** (a Min and a Max, the Min may be negative) applies to every cell, and columns don't need to add up. An empty Min means 0, an empty Max means no maximum. Participants type numbers with up to two decimal places. With the limit on, cells left blank count as 0 (and are saved as 0) once the column adds up to the total. With the limit off, every cell needs a value. Columns never affect each other. Click a cell in the **N/A cells** grid to mark it not applicable (for example, a product launching in 2027 has no 2026 value): participants see it greyed out as N/A and can't enter a value, it doesn't count toward the column's total, and a column whose cells are all N/A shows only N/A, with no total to reach. Supports randomized row order; columns keep their order. Results show one Allocation-style breakdown per column, leaving N/A cells out of the averages; exports show N/A in those cells.
+
+With the limit off and at least two rows, **Checks between rows** compares two rows in every column, for example "Of these, Ziihera-based starts must be less than or equal to All new first-line starts in each column". Pick a row, a comparison (less than, less than or equal to, equal to, greater than or equal to, or greater than) and another row; add as many checks as you need. Save Study blocks checks that can't all pass together, such as A less than B with B less than A. A participant who breaks a check sees a line under the grid with the row, the column, and the other row and its value, such as "Of these, Ziihera-based starts, Oct: Must be at most All new first-line starts (18).", and can't continue until it passes. A check is skipped in a column where either cell is empty, an N/A cell, or in a row answered N/A. Renaming a row keeps its checks, and deleting a row removes them. With the limit on, the checks are kept but not applied.
 
 Turn on **N/A option** to let participants answer a whole row N/A, with your own text in **N/A label** (for example "Unable to assess"; empty shows "N/A"). Each row gets a box at its end; ticking it clears and disables the row in every column. The row's cells then work like N/A cells: they don't count toward any column's total, and answers store `"N/A"` in them. A row whose cells are all N/A cells has no box. Results and exports show your label for these rows (and N/A for the cells you marked), and Insights show how many participants answered each row N/A.
 
@@ -341,8 +345,8 @@ After a participant answers a closed question, the AI interviewer can ask why, s
 
 | Setting | Description |
 |---|---|
-| Instructions | What the interviewer should find out. |
-| Limit follow-up questions | Cap the follow-ups for this question at 1, 2 or 3. Leave off and the interviewer decides when it has enough. |
+| Instructions | What the interviewer should find out. Only the interviewer sees them, like interviewer notes. |
+| Limit follow-up questions | Cap the follow-ups for this question at 1, 2 or 3. The first “why” counts, so with 1 the interviewer asks once and moves on. Leave off and the interviewer decides when it has enough. |
 | Only for some answers | Ask only for the answers you choose, such as NPS detractors. Ranking and Matrix Ranking use positions, such as first and last. Matrix Allocation asks about the rows with the most and the fewest points in each column. Text Highlight uses categories, and the interviewer asks about the phrases highlighted with them. |
 
 The follow-up replaces the question on screen, and participants answer in the study's response mode. If the answer sends the participant out of the study through logic or a full quota, or an optional question is skipped, there is no follow-up. Logic and quotas always use the closed answer, so a follow-up never changes where the participant goes next.

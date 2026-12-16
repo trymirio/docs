@@ -1,0 +1,43 @@
+---
+title: "Get clip link"
+api: "GET /studies/{id}/clips/{clip_id}/link"
+description: "A time-limited link to one clip's file"
+---
+
+Returns a link to one saved clip's file: an MP4 for a video or screen clip, an M4A for a voice answer or the full interview audio. Clip IDs come from [List clips](/api-reference/clips/list-clips).
+
+The link points back at the Versive API (`/api/v1/media/{token}`) rather than at storage, like the links of [Get interview media](/api-reference/interviews/get-interview-media). Opening it re-checks that the key that requested it is still active and still has access to the study's results, then redirects to the file. The link expires after 24 hours, stops working after about 500 opens, and dies as soon as the key is deactivated. Treat it like a credential: open it, don't post it.
+
+Requires the `media:read` scope and access to the study's results. The organization must allow downloads: an owner or admin turns on **Allow downloading Reels and clips** in **Organization > Settings**. A clip's `downloads_allowed` field says whether it is on. Links given earlier stop working while it is off.
+
+<Note>
+Organization API keys can call this endpoint with no extra setup. Apps connected over [MCP](/mcp/overview) use it through the `get_clip_link` tool, available when the connection holds the `media:read` scope.
+</Note>
+
+<ParamField path="id" type="string" required>The study ID.</ParamField>
+<ParamField path="clip_id" type="string" required>The clip ID.</ParamField>
+
+### Response
+
+<ResponseField name="clip_id" type="string" />
+<ResponseField name="url" type="string">Time-limited access link. Answers with a redirect to the clip's file.</ResponseField>
+<ResponseField name="expires_at" type="string">When the link stops working.</ResponseField>
+
+A clip that isn't in this study, doesn't exist, or belongs to an interview archived since returns `404`. A clip whose file isn't ready returns `409`, with the reason in `detail`: the file is still being made (ask again in a few seconds), or it could not be made (make the clip again in Versive). A study of another organization returns `404`, and a user without access to the study's results returns `403`. While the organization doesn't allow downloading Reels and clips, this returns `403` with the setting to turn on in `detail`.
+
+<RequestExample>
+```bash cURL
+curl "https://api.getversive.com/api/v1/studies/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/clips/3f6c2a9e-8b1d-4e7a-9c5f-2d4b6a8e0c1f/link" \
+  -H "Authorization: Bearer $VERSIVE_API_KEY"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "clip_id": "3f6c2a9e-8b1d-4e7a-9c5f-2d4b6a8e0c1f",
+  "url": "https://api.getversive.com/api/v1/media/Zk3f...",
+  "expires_at": "2026-12-06T10:05:00.118Z"
+}
+```
+</ResponseExample>

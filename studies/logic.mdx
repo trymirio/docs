@@ -33,7 +33,7 @@ Any rule can also read the interview instead of the answer: switch the rule from
 
 A slider Rating Scale or a Number answered N/A matches **Is N/A**, and `≠` (N/A is not that number); it never matches `=`, `>`, `>=`, `<` or `<=`. If you turn **N/A option** off on a question that has **Is N/A** or **Is not N/A** rules, the logic panel warns and the study can't be saved until you change those rules.
 
-For Ranking, Card Sort, the matrices and Allocation, pick the item first (the option, card, row or cell), then the condition. An item the participant left without a value matches no condition, not even *is not* or `≠`: an option outside a **Rank top N** selection, a card left in *Uncategorized*, a row left blank. N/A behaves as on a Rating Scale: it matches **Is N/A** and `≠`, never `=` `>` `>=` `<` `<=`. In a translated interview, conditions still match: answers are saved against the original labels.
+For Ranking, Card Sort, the matrices and Allocation, pick the item first (the option, card, row or cell), then the condition. An item the participant left without a value matches no condition, not even *is not* or `≠`: an option outside a **Rank top N** selection, a card left in *Uncategorized*, a row left blank. N/A behaves as on a Rating Scale: it matches **Is N/A** and `≠`, never `=` `>` `>=` `<` `<=`. An Allocation answered N/A with one box for the whole question matches **Is N/A** on every option and on the total. In a translated interview, conditions still match: answers are saved against the original labels.
 
 A Date question answered by month or year is compared at that precision: for *is before March 15, 2026*, the answer *March 2026* is not before (it is the same month). *Is between* includes both dates.
 
@@ -61,7 +61,7 @@ When a condition matches, one of five actions runs:
 
 Jumps are **forward-only**: a rule can only target a question or group that comes after the question it belongs to, so the last question of a study has no jump targets. When your study uses question groups, three more rules apply:
 
-- **Randomized groups** — questions inside a group with randomized order can't be targeted directly, since their position differs per participant. Target the group itself instead: each participant enters at whichever question their shuffled order puts first, so randomization is preserved.
+- **Randomized groups** — questions inside a group that shows them in random order, a random few of them, or one can't be targeted directly, since their position, or whether a participant gets them, differs per participant. Target the group itself instead: each participant enters at whichever question their draw puts first, so randomization is preserved.
 - **Empty groups** can't be targeted — there's no question to jump to.
 - **Pages** — questions on a [page](/studies/question-types#several-questions-on-one-page) can't be targeted directly; target the page. A page is entered as a whole.
 
@@ -69,7 +69,7 @@ Jumps are **forward-only**: a rule can only target a question or group that come
 
 Participants answer a page as one form, so its logic runs once they select **Next**: each answer's branching rules are checked in the page's order. If any answer ends the interview, redirects, or screens out, the first such answer wins, even when an earlier answer jumps. Otherwise the first answer that jumps decides where the participant goes. Every answer on the page is saved either way. Display conditions, earlier-answer checks, and piping on a page can only read questions from earlier in the study, not from the same page.
 
-The target pickers only offer valid destinations, so you don't need to memorize these rules. If a later edit invalidates a saved rule — say, deleting the target or enabling randomized order on its group — the logic editor flags the rule with a warning.
+The target pickers only offer valid destinations, so you don't need to memorize these rules. If a later edit invalidates a saved rule — say, deleting the target or setting its group to a random order, a random few or one — the logic editor flags the rule with a warning.
 
 ## Showing a question conditionally (display logic)
 
@@ -82,8 +82,8 @@ With two or more display conditions, choose **Show this question when all / any 
 
 If the conditions can never all be met under **all** — two different **Equals** values on the same single-select question, or number conditions (`=` `>` `>=` `<` `<=`) whose ranges don't overlap, such as `> 8` and `< 3` — the editor warns that the question is never shown and offers **Switch to any**. **Any** applies to every condition of the question, so when some conditions read another question, the warning says that switching makes them optional too. The warning doesn't block saving.
 
-- **Sources** are a URL parameter, a quota, the entry number on a [diary study](/studies/diary-studies), or an earlier question, with the same conditions as branching (see [Conditions](#conditions)): Multiple Choice, Rating Scale, NPS, Star Rating, Number, an open-ended question with an AI rule, a Text Highlight category (**Highlighted as** or **Didn't highlight as**), Ranking, Card Sort, Matrix Rating Scale, Matrix Selection (pick the row, then **Is** or **Is not** an answer — for example *Pricing* is *Falls short*; **Includes** or **Does not include** with Multi selection on), Allocation, Matrix Allocation, Date and Media Upload. In a translated interview, these conditions still match the participant's answer, because answers are saved against the original labels. The picker only offers eligible questions.
-- A source can't be one the participant might not see before the question — for example a question inside a randomized group that could shuffle it after, or one inside a randomizer arm the participant may skip. The editor flags saved conditions that no longer hold (a renamed or removed option or matrix row, a source moved after the question), and the study can't be saved until they're fixed.
+- **Sources** are a URL parameter, a quota, the entry number on a [diary study](/studies/diary-studies), the wave on a [study in waves](/studies/repeated-studies), or an earlier question, with the same conditions as branching (see [Conditions](#conditions)): Multiple Choice, Rating Scale, NPS, Star Rating, Number, an open-ended question with an AI rule, a Text Highlight category (**Highlighted as** or **Didn't highlight as**), Ranking, Card Sort, Matrix Rating Scale, Matrix Selection (pick the row, then **Is** or **Is not** an answer — for example *Pricing* is *Falls short*; **Includes** or **Does not include** with Multi selection on), Allocation, Matrix Allocation, Date and Media Upload. In a translated interview, these conditions still match the participant's answer, because answers are saved against the original labels. The picker only offers eligible questions.
+- A source can't be one the participant might not see before the question — for example a question inside a randomized group that could shuffle it after, one inside a randomizer arm the participant may skip, or one in a group set to Show one that the participant may not get. A source in a group set to Show some is allowed, with a warning: some participants won't have answered it. See [Logic and groups](/studies/groups#logic-and-groups). The editor flags saved conditions that no longer hold (a renamed or removed option or matrix row, a source moved after the question), and the study can't be saved until they're fixed.
 - If the participant never answered the source — a branch skipped it, or the source was itself hidden — that condition isn't met, except a Media Upload's **is not answered**, which is. Under **all** the question is hidden; under **any** another condition can still show it. This holds for **Is not** and **Does not include** too: they need an answer to compare — and for a matrix row the participant left blank.
 - AI rules on display conditions are evaluated as soon as the participant leaves the source question, so later questions don't wait on them. If an evaluation fails, that condition counts as met rather than silently hiding the question: under **any** the question is shown, under **all** the other conditions still decide.
 - A display condition on a page question is decided when the participant reaches the page: a hidden question is left off the page, and the page skips straight to its first shown question.
@@ -95,6 +95,7 @@ A rule or a display condition can read the interview itself:
 
 - **URL parameter**: a value the study link carries, such as `source` in `…?source=panelA` (the [hidden fields](/studies/launch-and-sharing#hidden-fields--participant-tracking) of the link, which [link quotas](/studies/settings#quotas) also read). Conditions: *equals*, *is not*, *contains*, *is set*. Matching is exact and case-sensitive. *Is not* is met when the link doesn't carry the parameter at all. Conditions read the link values the interview started with: changing or adding a parameter in the URL later doesn't change them.
 - **Entry number** (display conditions on a [diary study](/studies/diary-studies) only): which entry of the participant's diary the interview is. Conditions: *is*, *is not*, *is at least*, *is at most*, with an entry or **The last entry**. For example, show a wrap-up question only on the last entry.
+- **Wave** (display conditions on a [study in waves](/studies/repeated-studies) only): which wave the interview is in. Conditions: *is* and *is not*, with **The first wave** or a later wave, and *is at least*, with a wave number. For example, show a new question only from **Wave 2** on. A preview without a wave and an AI simulation count as the first wave.
 - **Quota**: whether a quota is *full* or *open* — the study quota, one link bucket, or one option's [question quota](/studies/question-quotas). Use it to route people to another path instead of screening them out. Only completed interviews count toward a quota, as for quota enforcement: interviews in progress, previews and simulations don't. If you remove the quota a condition reads, the condition is ignored: a display condition on it no longer hides its question, and a rule on it never matches.
 
 These conditions work on every question type, including AI questions, where they sit next to **AI rules** and **Always**. As display conditions they have no source question, so they can be the first condition of any question.
@@ -113,12 +114,12 @@ Answers from these types can be referenced: Open Text, Short Text, Number, Multi
 
 ## Repeating a group (loops)
 
-A **loop** repeats a question group once per item — for example, rate each concept a participant picked, or ask the same three questions about every brand in a list. Open the group's settings and turn on **Repeat this group**, then choose where the items come from:
+A **loop** repeats a question group once per item — for example, rate each concept a participant picked, or ask the same three questions about every brand in a list. In the group's settings, set **Loop** to where the items come from:
 
-- **An earlier answer**: pick a Multiple Choice question that comes before the group (not inside it) and repeat for the options the participant **selected**, **did not select**, or **all** options. Exclusive options (such as "None of these") are never items, and neither is the text typed into "Other". With a single-select question, **selected** gives one pass and **did not select** gives one pass per option the participant didn't pick. With an Image Choice question, each option's picture is the item's media.
-- **Your own list**: write 1 to 30 items with unique labels. Add fields for extra per-item details (a tagline, a price) and an image or video for each item.
+- **Answers to a question**: pick a Multiple Choice question that comes before the group (not inside it) and repeat for the options the participant **selected**, **did not select**, or **all** options. Exclusive options (such as "None of these") are never items, and neither is the text typed into "Other". With a single-select question, **selected** gives one pass and **did not select** gives one pass per option the participant didn't pick. With an Image Choice question, each option's picture is the item's media.
+- **A list**: write 1 to 30 items with unique labels. Add fields for extra per-item details (a tagline, a price) and an image or video for each item.
 
-Turn on **Randomize order** to shuffle the items per participant. **Show at most** caps how many items each participant sees: the first N items in the list's or the options' order, or N random ones when **Randomize order** is on. For an earlier answer, N counts among the items that apply (for example, the selected options), not in the order the participant clicked them.
+The group's **Each participant sees** setting works on the items: **All items, in random order** puts them in random order, **A random few** shows the number you set, and **One, picked at random** shows one. With **Fill evenly** on, a list's items shown least so far are picked first; a group that repeats over an answer can't fill evenly. For an earlier answer, the number counts among the items that apply (for example, the selected options), not in the order the participant clicked them. See [Show and Order](/studies/groups#show-and-order).
 
 If the participant didn't answer the earlier question, or a display condition hid it, **selected** gives no passes, while **did not select** and **all** give one per option. **Selected** also gives no passes when the participant picked only "Other" or an exclusive option.
 
@@ -126,18 +127,18 @@ Inside the loop, type `@` in a question to insert the current item: its label, o
 
 Each pass is its own step in the interview:
 
-- **Randomize children** on a loop group shuffles its questions within each pass, separately for each item.
+- **Shuffle questions in each item**, under **Each participant sees**, shuffles the group's questions within each pass, separately for each item.
 - The AI interviewer knows which item it is asking about, even when the question text doesn't name it.
 - Checks against earlier answers (Number, Allocation) between questions in the same loop compare with the same item's answer.
 - The back button moves between passes like between questions. If the participant changes the answer a loop repeats over and that changes its items, the interview continues again from that question and the passes already answered are discarded. Any other edit is kept in place.
 
 Loops have a few limits:
 
-- A loop can't contain another loop, a randomizer or pages, and a group inside a loop can't loop.
+- A loop can't contain another loop, a randomizer or pages, a group inside a loop can't loop, and a group inside a loop shows all of its children (its Show can't be Some or One, and it can't fill evenly).
 - Questions inside a loop can't have quotas or **Skip to** / **Move to group** rules, and no rule outside can jump to a question inside it. **End interview**, **Screen out** and **Redirect** work as usual, and **Move to group** can target the loop group itself: the interview enters at the first item.
 - Questions outside a loop can't mention questions inside it. A display condition outside the loop can use a question inside it as its source: choose whether it passes when the condition is met for **any** item the participant saw (the default) or for **all** of them. AI rules outside a loop can't use a question inside it as the source.
 
-In results, each question in a loop has one card. **All items** counts every pass as a response, and the item picker shows one item. Transcripts mark each pass with its item, and the CSV export has one column per question and item (for example `Q5 [Concept A]`) plus a column with the order the items were shown.
+In results, each question in a loop has one card. **All items** counts every pass as a response, and the item picker shows one item. Transcripts mark each pass with its item, and the CSV export has one column per question and item (for example `Q5 [Concept A]`) plus a column with the order the items were shown. A loop set to Some also has a `(shown)` column per item, and a loop set to One a column with the item each participant got.
 
 ## Good to know
 

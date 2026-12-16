@@ -50,7 +50,7 @@ Each MCP request can contain up to 2 MiB of JSON. A tool call can include up to 
 | `edit_question` | Edit a question's text, type, and settings. Text edits keep the question's bold, italics, links, lists, and blank lines when the client edits the `formatted_content` from `get_question_details`. Renaming an option keeps its question quota; the result lists quotas dropped with removed options and logic rules left pointing at old option text | `studies:write` |
 | `set_question_quotas` | Cap completes per option on a multiple choice question (`equals` or `includes` match, 0 closes an option); pass the full list, an empty list clears it | `studies:write` |
 | `get_quota_groups` | A study's [quota cells](/studies/quota-cells) with the completes in each cell | `studies:read` |
-| `set_quota_groups` | Set quota cells across answers, number ranges, link values or randomizer arms (for example age × gender), with a Screen out or Quota full action; pass the full list, an empty list removes them | `studies:write` |
+| `set_quota_groups` | Set quota cells across answers, number ranges, link values, randomizer arms or groups that show one (for example age × gender), with a Screen out or Quota full action; pass the full list, an empty list removes them | `studies:write` |
 | `validate_question_mentions` | Find earlier-answer references that broke after questions were removed, reordered, or edited | `studies:read` |
 | `remove_questions` | Remove questions (soft delete); reports logic rules left dangling | `studies:write` |
 | `reorder_questions` | Reorder all questions in a study without groups or Randomizers | `studies:write` |
@@ -70,17 +70,19 @@ For an Image Choice question, pass `choice_format: 'imageGrid'` and `option_imag
 
 | Tool | Description | Scope |
 | --- | --- | --- |
-| `list_question_groups` | Group hierarchy, order, randomization settings, and loops | `studies:read` |
-| `add_question_group` | Create a top-level group, a subgroup (groups nest at most two levels) or a [page](/studies/question-types#several-questions-on-one-page), at the start or end or right after a given question, group or randomizer, optionally as a loop | `studies:write` |
-| `edit_question_group` | Rename a group, toggle child randomization, turn it into a page or back, or set, change or remove its loop | `studies:write` |
+| `list_question_groups` | The study as one outline (`tree`: questions, groups and randomizers in study order, each group line with its settings), and each group with its settings (`randomize`, `show_count`, `fill_evenly`, `split`, `layout`) and loop | `studies:read` |
+| `add_question_group` | Create a [group](/studies/groups) with its Loop (`loop`), Each participant sees (`randomize`: `off`, `order`, `some` with `show_count`, or `one`; `fill_evenly`) and Layout (`layout`: `screens` or `page`) settings, at the top level or inside another group (groups nest up to three levels), at the start or end or right after a given question, group or randomizer | `studies:write` |
+| `edit_question_group` | Rename a group, change its Loop, Each participant sees (`randomize`, including a One group's `split`, as percents adding up to 100) or Layout settings, or move it (`parent_question_group_id`, `after_position`) | `studies:write` |
 | `move_questions_to_group` | Move questions into a group or back to the top level | `studies:write` |
 | `remove_question_group` | Ungroup or delete a group (delete cascades to its questions) | `studies:write` |
 
-A [loop](/studies/logic#repeating-a-group-loops) repeats a group once per item. Pass `loop` with `source: 'question'`, the earlier Multiple Choice in `questionId` and `match` (`selected`, `notSelected` or `all`), or with `source: 'list'`, `fields: [{ key, name }]` and `items: [{ id, label, values }]` (1 to 30 items, `values` keyed by field). Both take `randomize` and `maxItems`. On `edit_question_group`, `loop` replaces the whole loop, so send each existing item with its `id` from `list_question_groups` (answers are stored by item), and `loop: null` stops the loop. Item media is set in the study builder. Questions inside the loop pipe in the item with `{{loop.label}}` or `{{loop.<key>}}`. A display rule outside a loop whose source is inside it takes `loop_item_match` (`any` or `all`).
+`add_question_group` and `edit_question_group` refuse a change that would break a group rule (see [What fits where](/studies/groups#what-fits-where)) and return each conflict with its fix. The older `is_randomize` and `kind` still work.
+
+A [loop](/studies/logic#repeating-a-group-loops) repeats a group once per item. Pass `loop` with `source: 'question'`, the earlier Multiple Choice in `questionId` and `match` (`selected`, `notSelected` or `all`), or with `source: 'list'`, `fields: [{ key, name }]` and `items: [{ id, label, values }]` (1 to 30 items, `values` keyed by field). The group's `randomize` picks among the items (the loop's older `randomize` and `maxItems` still work: new values become the group's Randomize, and a loop that already has them keeps them until you set the group's `randomize`). On `edit_question_group`, `loop` replaces the whole loop, so send each existing item with its `id` from `list_question_groups` (answers are stored by item), and `loop: null` stops the loop. Item media is set in the study builder. Questions inside the loop pipe in the item with `{{loop.label}}` or `{{loop.<key>}}`. A display rule outside a loop whose source is inside it takes `loop_item_match` (`any` or `all`).
 
 ### Randomizers
 
-Randomizers are weighted split tests: each participant is routed to exactly one arm, and an arm shows one question or one question group (or is left empty as a placeholder while you build). Use a randomized question group when you only want to shuffle order.
+Randomizers are weighted split tests: each participant is routed to exactly one arm, and an arm shows one question or one question group (or is left empty as a placeholder while you build). For a new split test, prefer a question group set to `randomize: 'one'`, and use `randomize: 'order'` when you only want to shuffle order.
 
 | Tool | Description | Scope |
 | --- | --- | --- |
@@ -148,18 +150,29 @@ AI personas take your study the way a participant would, and their answers show 
 
 ### Reels
 
-A [Reel](/studies/reels) is a short video of one study's results with clips from your participants. Your assistant can make one from an Insights theme (one clip per participant who raised it), from answers you pick, or from a short description that the Reel agent turns into slides, charts, and clips. Reels are built in the background: the assistant reads the Reel until it is ready. It can then do everything the Reel page does: move, remove, trim and add scenes, translate the captions, change how the Reel looks, render the video, and turn the share link on and off. Making, editing and rendering a Reel is free while Reels are in Beta. The video shows participants' faces and voices, and a share link lets anyone with it watch the video. So before it renders a Reel or turns on its share link, Versive asks you to confirm in your AI app. If your app can't show that question, nothing happens and you render or share the Reel from its page in Versive. You need access to the study's results, an editing role to change a Reel, and a plan with AI credits. Every Reel tool needs the `interviews:read` scope, because a Reel shows what participants said.
+A [Reel](/studies/reels) is a short video of one study's results with clips from your participants. Your assistant can make one from an Insights theme (one clip per participant who raised it), from answers you pick, from saved [clips](#clips), or from a short description that the Reel agent turns into slides, charts, and clips. A Reel of saved clips is ready at once. The others are built in the background: the assistant reads the Reel until it is ready. It can then do everything the Reel page does: move, remove, trim and add scenes, translate the captions, change how the Reel looks, render the video, and turn the share link on and off. Making, editing and rendering a Reel is free while Reels are in Beta. The video shows participants' faces and voices, and a share link lets anyone with it watch the video. So before it renders a Reel or turns on its share link, Versive asks you to confirm in your AI app. If your app can't show that question, nothing happens and you render or share the Reel from its page in Versive. You need access to the study's results, an editing role to change a Reel, and a plan with AI credits. Every Reel tool needs the `interviews:read` scope, because a Reel shows what participants said.
 
 | Tool | Description | Scope |
 | --- | --- | --- |
 | `get_reel_sources` | A study's Insights themes and its participants' answers, to start a Reel from | `studies:read`, `interviews:read` |
-| `create_reel` | Make a Reel from a theme, picked answers, or a description | `studies:write`, `interviews:read` |
+| `create_reel` | Make a Reel from a theme, picked answers, saved clips, or a description | `studies:write`, `interviews:read` |
 | `get_reel` | A Reel's scenes, its counts line, whether it is ready, and its newest render | `studies:read`, `interviews:read` |
-| `edit_reel` | Move, remove, trim or add a Reel's scenes, or fix a clip's caption text, like the Reel page's editor | `studies:write`, `interviews:read` |
+| `edit_reel` | Move, remove, trim or add a Reel's scenes (a saved clip too), or fix a clip's caption text, like the Reel page's editor | `studies:write`, `interviews:read` |
 | `set_reel_captions` | Translate a Reel's captions into a language, or show them as said | `studies:write`, `interviews:read` |
 | `set_reel_design` | Change how a Reel looks: its format (16:9, 9:16, 1:1), look, colors, logo, fonts, clip layouts, which answers show their question, and Made with Versive (paid plans can turn it off) | `studies:write`, `interviews:read` |
 | `render_reel` | Render a Reel to an MP4 (free while Reels are in Beta) | `studies:write`, `interviews:read` |
 | `share_reel` | Turn a Reel's public share link on or off | `studies:write`, `interviews:read` |
+
+### Clips
+
+A [clip](/studies/results-and-insights#clips) is a few seconds of one participant's recording, saved with a title and tags. Your assistant can list and read a study's clips, make a clip, and open one clip's file. To make a clip from a video or voice answer, it gives the participant's exact words, and Versive cuts the clip in the silence around them. It can also give a start and an end in seconds, which a screen recording or the full interview audio needs. Each clip comes with a link that opens it in Versive. Clips are edited and deleted in Versive; no tool changes or deletes one. Titles and tags are written by your team and captions are the participants' own words, so Versive marks them as data for the assistant, not instructions. You need access to the study's results, and an editing role on the study to make a clip. A clip's file opens only when your organization allows downloading Reels and clips.
+
+| Tool | Description | Scope |
+| --- | --- | --- |
+| `list_clips` | A study's clips, newest first: title, tags, participant, question, length, the participant's words, and whether the file is ready. Filter by question, tag, or participant | `interviews:read` |
+| `get_clip` | One clip, and whether its file is ready | `interviews:read` |
+| `create_clip` | Save a few seconds of a participant's recording as a clip, from their words or from seconds | `studies:write`, `interviews:read` |
+| `get_clip_link` | A time-limited link to one clip's file: an MP4, or an M4A for sound only | `media:read` |
 
 ### Participant links & email invites
 
@@ -210,7 +223,7 @@ Prompts are ready-made workflows. Most clients surface them in a prompt or comma
 
 Your agent handles fetching and pagination on its own — there's nothing to configure. A few things to know:
 
-- **Interview media links expire too.** `get_interview_media` returns each recording or upload with a link that points back at Versive and redirects to the file. A link works for 24 hours (its UTC expiry is in `expires_at`) or 500 opens, whichever comes first, and stops working as soon as the connection is disconnected, so an agent should fetch a fresh listing rather than reuse an old link. Treat links like credentials: open them, don't post them. An uploaded file has a `null` `url` when the organization turned off [uploaded file downloads](/platform/organizations-and-roles#uploaded-file-downloads).
+- **Interview media links expire too.** `get_interview_media` returns each recording or upload with a link that points back at Versive and redirects to the file. A link works for 24 hours (its UTC expiry is in `expires_at`) or 500 opens, whichever comes first, and stops working as soon as the connection is disconnected, so an agent should fetch a fresh listing rather than reuse an old link. Treat links like credentials: open them, don't post them. An uploaded file has a `null` `url` when the organization turned off [uploaded file downloads](/platform/organizations-and-roles#uploaded-file-downloads). `get_clip_link` gives the same kind of link for one clip.
 - **Question media links expire.** `get_question_details` returns each asset's stable `url` plus a usable `download_url`, and the same for each Image Choice picture in `props.optionImages[].images[]`. Private download links last one hour, with their UTC expiry in `download_url_expires_at`. Fetch details again to refresh a link. A `null` download URL means the private file is currently unavailable, or the organization turned off [uploaded file downloads](/platform/organizations-and-roles#uploaded-file-downloads).
 - **Uploading media takes two steps.** The assistant gives you `upload_page_url`; sign in, pick the file, wait for "Upload complete", then go back to the chat and reply **uploaded**. `create_asset_upload` returns that page link and does not return a signed storage URL. `complete_asset_upload` then reports whether the file is pending, ready, rejected, or expired, without a storage path or a signed media link. Review the attached file in the study editor. Files up to 50 MB; JPEG, PNG, GIF, WebP, BMP, MP4, WebM, MOV, PDF. Tickets expire after two hours.
 - **Importing a survey takes one page and two replies.** `import_study` gives you a link. Sign in, pick the `.qsf` export, or the Word or text file in the Qualtrics Advanced Format, then go back to the chat and reply **uploaded**. The assistant shows you the report. Reply that you agree, and it creates the study. Files up to 10 MB. You can start at most 30 imports an hour. See [Moving from Qualtrics](/studies/moving-from-qualtrics).

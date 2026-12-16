@@ -1,0 +1,93 @@
+---
+title: "List clips"
+api: "GET /studies/{id}/clips"
+description: "A study's saved clips, newest first, with the Clips view's filters"
+---
+
+Returns every [clip](/studies/results-and-insights#clips) saved in a study, newest first, in one response. A clip is a few seconds of one participant's recording, with a title and tags. [Create clip](/api-reference/clips/create-clip) makes one; clips are edited and deleted in Versive. To read one clip, use [Get clip](/api-reference/clips/get-clip). To open its file, use [Get clip link](/api-reference/clips/get-clip-link).
+
+Requires the `interviews:read` scope and access to the study's results. A clip's caption is the participant's own words, like a transcript.
+
+<ParamField path="id" type="string" required>The study ID.</ParamField>
+<ParamField query="question_id" type="string">Only the clips of this question.</ParamField>
+<ParamField query="tag" type="string">Only the clips with this tag, at most 40 characters.</ParamField>
+<ParamField query="interview_id" type="string">Only the clips of this participant's interview.</ParamField>
+
+### Response
+
+<ResponseField name="study_id" type="string" />
+<ResponseField name="clips" type="object[]">
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">The clip ID.</ResponseField>
+    <ResponseField name="study_id" type="string" />
+    <ResponseField name="interview_id" type="string">The participant's interview.</ResponseField>
+    <ResponseField name="participant" type="string">
+      `Participant N`, numbered like the responses on the Results page. Participants are never named.
+    </ResponseField>
+    <ResponseField name="question_id" type="string | null">The question the participant was answering.</ResponseField>
+    <ResponseField name="question" type="string | null">That question's text.</ResponseField>
+    <ResponseField name="message_id" type="string | null">The transcript message of the answer. `null` for a screen recording or the full interview audio.</ResponseField>
+    <ResponseField name="recording_id" type="string | null">The recording the clip was cut from.</ResponseField>
+    <ResponseField name="media_type" type="string">
+      `video` (a video answer), `audio` (a voice answer), `screen` (a screen recording), or `session` (the full interview audio).
+    </ResponseField>
+    <ResponseField name="title" type="string" />
+    <ResponseField name="tags" type="string[]" />
+    <ResponseField name="start_seconds" type="number">Where the clip starts in its recording.</ResponseField>
+    <ResponseField name="end_seconds" type="number">Where the clip ends in its recording.</ResponseField>
+    <ResponseField name="seconds" type="number">The clip's length.</ResponseField>
+    <ResponseField name="caption" type="string">
+      The participant's words in the clip. Empty for a screen recording or the full interview audio, which have no word timings.
+    </ResponseField>
+    <ResponseField name="file_status" type="string">
+      `ready` when the clip's file is made, `cutting` while it is being made (ask again in a few seconds), or `failed` (make the clip again).
+    </ResponseField>
+    <ResponseField name="clip_url" type="string">Opens the clip in Versive, in the Clips view of the study's Reels tab.</ResponseField>
+    <ResponseField name="downloads_allowed" type="boolean">
+      Whether the organization allows downloading Reels and clips. While it doesn't, [Get clip link](/api-reference/clips/get-clip-link) returns `403`.
+    </ResponseField>
+    <ResponseField name="created_at" type="string" />
+    <ResponseField name="updated_at" type="string" />
+  </Expandable>
+</ResponseField>
+
+A study of another organization, or one that doesn't exist, returns `404`. A user without access to the study's results returns `403`. A `tag` longer than 40 characters returns `422`.
+
+<RequestExample>
+```bash cURL
+curl "https://api.getversive.com/api/v1/studies/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/clips?tag=pricing" \
+  -H "Authorization: Bearer $VERSIVE_API_KEY"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "study_id": "9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b",
+  "clips": [
+    {
+      "id": "3f6c2a9e-8b1d-4e7a-9c5f-2d4b6a8e0c1f",
+      "study_id": "9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b",
+      "interview_id": "5c8e2f1a-7d4b-4e9c-a1f3-6b2d8c4e0a9f",
+      "participant": "Participant 3",
+      "question_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "question": "What made checkout hard?",
+      "message_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+      "recording_id": "8d2a1c0e-3f4b-4a5c-9d6e-7f8a9b0c1d2e",
+      "media_type": "video",
+      "title": "I couldn't find the coupon field",
+      "tags": ["pricing"],
+      "start_seconds": 12.4,
+      "end_seconds": 18.9,
+      "seconds": 6.5,
+      "caption": "I couldn't find the coupon field, so I just paid the full price.",
+      "file_status": "ready",
+      "clip_url": "https://getversive.com/study/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/clips?clip=3f6c2a9e-8b1d-4e7a-9c5f-2d4b6a8e0c1f",
+      "downloads_allowed": true,
+      "created_at": "2026-12-05T10:00:00.000+00:00",
+      "updated_at": "2026-12-05T10:00:06.000+00:00"
+    }
+  ]
+}
+```
+</ResponseExample>
