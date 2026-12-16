@@ -18,11 +18,17 @@ Each response has a participant number, the same one Reels use: interviews are n
 
 Each interview shows the transcript, recordings (audio, video, and screen recordings if enabled), uploaded media, respondent details and metadata, duration, word count, tags, and notes. Specialized renderers show prototype task paths, tree test results, and website task sessions.
 
+Recordings sit with what they recorded. Under each answer, a small button plays its recording in place (a video answer's button shows a still), followed by the answer's saved clips. A screen recording shows as a card at the top of its question: click it to watch it large, with the conversation beside it. The full interview audio is at the top of the response. One recording plays at a time, and when the one playing scrolls out of view, a small player at the bottom of the page keeps its controls; click its name to go back to it.
+
+The download button at the top of a response saves its transcript as Markdown or Word. It can also save **All recordings** (the full interview audio, screen recordings, and each answer's recording) or **All clips** (the response's clips, while downloads are on), one file after another. Your browser may ask once to allow several downloads.
+
 If a voice answer was transcribed poorly, you can **re-run transcription** — for a single message or the whole interview — directly from the transcript view.
 
 Interviews move through statuses — *open, in progress, paused, processing, closed (complete), screened out,* and *canceled* — and can be archived. A screened-out interview that a [quota cell](/studies/quota-cells)'s **Quota full** action ended is labeled **Quota full**. A response whose participant declined the [consent page](/studies/consent-page) is screened out too, and shows **Declined consent** when you open it. Simulated interviews are labeled with their persona and run number.
 
 On a [diary study](/studies/diary-studies#results), the transcript view's list groups each participant's entries under one title, and each response shows its entry (**Entry 2 of 3**). An open response shows the participant's entries as tabs, where an entry they started opens its response, and can show an AI summary of how their answers changed across entries.
+
+On a [study in waves](/studies/repeated-studies#results), the transcript view's list groups each wave's responses under the wave's title, and the table and the open response show each response's wave (**Wave 2027-Q1**).
 
 ### Per-interview AI analysis
 
@@ -43,8 +49,8 @@ The Insights tab reads as a report of the whole study:
 - **Per-question insights** — themes, a summary, and sentiment for each open question. Each theme shows how many people it covers ("12 of 40"), and a last **No theme** row counts the people no theme describes. Themes and summaries are written in the study's language; quotes stay in the participant's own words.
 - **Charts** — auto-generated visualizations for quantitative questions (multiple choice, rating scales, NPS, star ratings, numbers), including bar charts and heatmaps for matrix questions.
 - **Statistics** — under each rating, star, NPS, number and allocation card: the 95% confidence interval of the average (or of the NPS), the median and the standard deviation, and a number question's range. Below 30 responses the interval is left out. Bars count people ("16 of 30") up to 100 responses and show shares above that. Charts use the study's brand color. The same numbers appear on shared links and in the PDF.
-- **Break down** — on each choice, rating, NPS, number, matrix rating, ranking and allocation card, pick **Break down** to split the answers by another question, a Randomizer's arms, a hidden field, the response's language, or its quality or fraud rating. The table has a **Total** column and a column per group, each with its base. ▲ or ▼ marks a cell that differs from the rest of the view at 95% confidence; each measure (the answers, the average, the NPS) is corrected for its own tests (Benjamini-Hochberg). Groups under 30 people show counts in grey and are never tested; when every group is that small, the card says so. Click a cell to see those people. The breakdown is kept in the page's URL, so a copied link opens with it.
-- **Compare** — when a card is broken down by a Randomizer or by your saved views, turn on **Compare** and pick two columns: each group's value and base, the difference with its 95% confidence interval, and whether it holds after the correction. Two arms of the same Randomizer read as an effect ("Higher with B"); any other pair of groups is an association, never a cause. Groups that share people are flagged and not tested.
+- **Break down** — on each choice, rating, NPS, number, matrix rating, ranking and allocation card, pick **Break down** to split the answers by another question, a Randomizer's arms, a hidden field, the wave on a [study in waves](/studies/repeated-studies#results), the response's language, or its quality or fraud rating. The table has a **Total** column and a column per group, each with its base. ▲ or ▼ marks a cell that differs from the rest of the view at 95% confidence; each measure (the answers, the average, the NPS) is corrected for its own tests (Benjamini-Hochberg). Groups under 30 people show counts in grey and are never tested; when every group is that small, the card says so. Click a cell to see those people. The breakdown is kept in the page's URL, so a copied link opens with it.
+- **Compare** — when a card is broken down by a Randomizer, by wave or by your saved views, turn on **Compare** and pick two columns: each group's value and base, the difference with its 95% confidence interval, and whether it holds after the correction. Two arms of the same Randomizer read as an effect ("Higher with B"); any other pair of groups is an association, never a cause. Groups that share people are flagged and not tested.
 - **Custom insights** — at the end of the page, define your own AI analysis prompts ("What pricing objections came up?") and get reusable, reorderable insight views. When you add one while a saved view is open, pick whether it shows only in that view and its share link (marked **Only in this view**) or in every view. Deleting the saved view deletes its own sections.
 
 ### Quotes with receipts
@@ -70,9 +76,9 @@ While a filter is on, the button says what it filters by ("Filtered by Q1, Q3 an
 - **Questions** — the answers to choice, rating, NPS, star, number, date, matrix, ranking, allocation, tree test, prototype and image questions (a matrix row, a ranking option or a tree test task is picked in the same step), whether people answered an open question or what their answer contains, and whether they uploaded a file to an upload question. Scales offer shortcuts such as the top two points or NPS promoters.
 - **Hidden fields** — the [hidden fields](/studies/launch-and-sharing#hidden-fields--participant-tracking) from your links.
 - **Randomizers** — a [split test](/studies/split-tests)'s arm.
-- **Loops** — whether people reached an item of a loop.
+- **Groups** — the responses that saw a child of a [group](/studies/groups#results) that repeats or picks its children, saw it first, or didn't see it: for example one variant of a split test, or one item of a loop.
 - **Quotas** — the responses in one [quota cell](/studies/quota-cells), such as Women × 18-34.
-- **Response** — its language, quality rating, fraud rating and finish date, and on a [diary study](/studies/diary-studies) its **Diary entry**.
+- **Response** — its language, quality rating, fraud rating and finish date, on a [diary study](/studies/diary-studies) its **Diary entry**, and on a [study in waves](/studies/repeated-studies) its **Wave**.
 
 Questions you can't filter by are listed, greyed, under **Can't filter by**.
 
@@ -82,7 +88,51 @@ Open the menu at the start of the view bar to switch between **All responses** a
 
 ## Sharing insights
 
-Share the Insights page with a public link from **Share** in the view bar, which reads **Shared** while the link is on. The link shows the view you shared it from, with its filters and switches, and visitors can't filter it. Unfinished interviews are never included, even when the view includes them. Until you update insights for that view, the link shows the study's earlier AI themes and summary, which can still count unfinished interviews and AI users, with a note saying so; quotes from those interviews are left out. A view with filters shows no AI themes or summary until you update insights for it. Sharing again from another view updates the link, for everyone who has it. A saved view has a link of its own: share it while the view is open, and the link always shows the view as saved, so changes you save to the view show on it and deleting the view turns the link off. Each saved view's link is turned on and off on its own, so you can send different people different views. To protect participants, a shared view with fewer than 5 responses shows nothing, questions with fewer than 5 responses in it are hidden (a looped question while any of its items has fewer than 5), and so is the executive summary while any question is hidden. Randomizer branch counts are left out while any branch has fewer than 5 people. Turn sharing off to revoke the link.
+Share the Insights page with a public link from **Share** in the view bar, which reads **Shared** while the link is on. The link shows the view you shared it from, with its filters and switches, and visitors can't filter it. Unfinished interviews are never included, even when the view includes them. Until you update insights for that view, the link shows the study's earlier AI themes and summary, which can still count unfinished interviews and AI users, with a note saying so; quotes from those interviews are left out. A view with filters shows no AI themes or summary until you update insights for it. Sharing again from another view updates the link, for everyone who has it. A saved view has a link of its own: share it while the view is open, and the link always shows the view as saved, so changes you save to the view show on it and deleting the view turns the link off. Each saved view's link is turned on and off on its own, so you can send different people different views. To protect participants, a shared view with fewer than 5 responses shows nothing, questions with fewer than 5 responses in it are hidden (a looped question while any of its items has fewer than 5), and so is the executive summary while any question is hidden. Transcripts opened from the link leave out the hidden questions' answers, recordings and uploaded files too, and their AI summary and full recording while any question is hidden. Answers to questions that take an email address are never shown on the link or its transcripts, and a study that has them shares its transcripts without the AI summary and full recording. Randomizer branch counts are left out while any branch has fewer than 5 people. Turn sharing off to revoke the link.
+
+## Clips
+
+A **clip** is a few seconds of one participant's recording, saved with a title and tags. It can come from a video answer, a voice answer, a screen recording, or the full interview audio. Each clip has its own file, so you can play, download, and share it on its own. Participants show only as **Participant 1**, **Participant 2**, and so on, numbered like the responses on the Results tab. Simulated, test, and archived interviews can't be clipped.
+
+### Make a clip
+
+- **From a transcript** — on the **Results** tab, open a response. Select words in a recorded answer and click **Clip**: the clip is saved at once, cut around those words. If the words can't be found in the recording (for example, the answer was edited), the **Create clip** window opens on them instead. To set the start and end yourself, click the scissors (**Create clip**) beside the answer.
+- **From an Insights quote** — click the scissors (**Create clip**) on a theme's quote. The clip starts at the quote's words. Quotes in older insights may not offer it until you update insights.
+- **From a screen recording or the full interview audio** — on the Results tab, play the recording to the moment you want, then click **Clip** in a screen recording's large view or on the full interview audio. The clip starts at that moment and runs for 15 seconds, or to the end of the recording, until you change it.
+
+After **Clip** saves a clip, a note under it offers **Add to Reel**, **Copy link**, and **Edit**.
+
+In the **Create clip** window, drag the handle at either end of the words to where the clip starts and ends. The arrows beside **Start** and **End** move that edge by a tenth of a second. A screen recording or the full interview audio has no words: drag the edges of the bar instead, and the clip has no caption. A clip lasts from half a second to 30 seconds. Add a title (without one, the clip is named after its first words) and tags separated by commas, then click **Save clip**. The clip shows **Preparing…** while Versive makes its file. Then the window offers **Copy link** (a link to the clip for teammates who can see the study's results), **Download** while downloads are on, and **Add to Reel**.
+
+### Find, edit, and delete clips
+
+On the Results tab, a response's saved clips are marked under the answer or recording they come from. Click one to play it. All of a study's clips are on its **Reels** tab: click **Clips** at the top. They are listed newest first, and you can filter them by question, tag, or participant. Each clip shows a still (video and screen clips) or a play button (sound only), and plays with a caption that follows the participant's words. **Open Participant N's answer** opens the answer the clip comes from on the Results tab, in a new tab (a screen recording or full-audio clip opens its response).
+
+- **Edit clip** changes the title, the tags, and where the clip starts and ends. A new start or end makes the clip's file again.
+- **Delete clip** deletes the clip and its file, and its share link stops working.
+
+### Download and share a clip
+
+- **Download clip** saves an MP4 (video and screen clips) or an M4A (sound only), named with the study, the participant, the clip's title, and the interview ID. Downloads are off by default, because clips show participants' faces and voices. An owner or admin can turn on **Allow downloading Reels and clips** in **Organization → Settings**.
+- **Share clip** creates a public link that plays the clip with its caption. The page shows the clip's title, but not the participant or the question. While downloads are on, it also offers the file for download. Turn the link off to stop it from working; turning it on again brings back the same link.
+
+### Put clips in a Reel
+
+Click **Add to Reel** on a clip, then choose **New Reel** or one of the study's Reels. The clip goes in at its own start and end, at the end of the Reel before its closing card. To make a Reel of several clips, open **Reels → Clips**, click **Select**, click the clips in the order you want, and click **Make a Reel**. In the Reel editor, **+ Clip** lists the study's saved clips above its answers.
+
+A Reel keeps its own copy of the clip: editing or deleting the clip later doesn't change the Reel. Clips of video answers, voice answers, and screen recordings can go in a Reel; clips of the full interview audio can't. A screen recording's clip shows the whole screen, without a caption. See [Reels](/studies/reels).
+
+### Who can do what
+
+- Anyone who can see a study's results can watch its clips, and download them while downloads are on.
+- Making, editing, sharing, and deleting a clip needs an editing role that includes the study's results (Owner, Full access, or Editor). Survey-only editors can't see results, so they can't make clips.
+- Making or editing a clip also needs a plan with AI credits. Clips use no credits.
+
+When your organization's [data retention](/platform/folders-and-permissions#interview-data-retention) deletes an interview, its clips and their files are deleted with it.
+
+### With the Assistant and other AI apps
+
+Ask the Assistant, for example *"Which clips in my checkout study are tagged pricing?"* or *"Clip where Participant 3 says the price was too high."* It lists clips, makes a clip from the participant's own words, and links to it. It can't edit or delete a clip. AI apps connected through [MCP](/mcp/overview) can list, make, and open clips, and make a Reel from them (see the [clip tools](/mcp/tools#clips)), and so can the API ([Create a clip](/api-reference/clips/create-clip), [List clips](/api-reference/clips/list-clips)). A clip's file link follows the downloads setting.
 
 ## Reports
 
@@ -95,15 +145,16 @@ For a short video of a study's findings with clips from your participants, make 
 ## Exports
 
 - **PDF** — formatted reports with a cover page, executive summary, custom insights, and per-question pages with charts and data tables. Optimized for large studies (1,000+ responses).
-- **CSV** — raw response data, sanitized for Excel compatibility. Each row starts with the interview's status and progress, whether it's a simulated interview, and its AI summary with the quality and fraud ratings and their reasons. Multi-select multiple choice answers export as one column per option (cell filled when selected, blank when not, plus an *Other* column when free-text entries are enabled) — the same fan-out matrix, ranking, and allocation questions use — so per-option pivots work directly in Excel. An allocation question with **custom options** turned on adds two last columns: *Custom options (total)*, the sum of the values a participant gave to their own options, and *Custom options*, their names and values as text. The two columns are exported only while the setting is on. A study with [quota cells](/studies/quota-cells) adds a `Quota cell: <quota name>` column per quota, naming the participant's cell, and a `quota_outcome` column that reads `quota_full` for responses a **Quota full** action ended. Each AI theme of an open question adds a column after the questions (*Q4. … – theme: Lower cost*): 1 when the interview carries the theme, 0 when it doesn't. The themes are the Insights page's current ones for its default view (finished interviews, no AI users). A [diary study](/studies/diary-studies) adds the `entry_number` and `participant_key` columns after the question, theme and quota columns, before the metadata columns.
+- **CSV** — raw response data, sanitized for Excel compatibility. Each row starts with the interview's status and progress, whether it's a simulated interview, and its AI summary with the quality and fraud ratings and their reasons. Multi-select multiple choice answers export as one column per option (cell filled when selected, blank when not, plus an *Other* column when free-text entries are enabled) — the same fan-out matrix, ranking, and allocation questions use — so per-option pivots work directly in Excel. An allocation question with **custom options** turned on adds two last columns: *Custom options (total)*, the sum of the values a participant gave to their own options, and *Custom options*, their names and values as text. The two columns are exported only while the setting is on. A study with [quota cells](/studies/quota-cells) adds a `Quota cell: <quota name>` column per quota, naming the participant's cell, and a `quota_outcome` column that reads `quota_full` for responses a **Quota full** action ended. Each AI theme of an open question adds a column after the questions (*Q4. … – theme: Lower cost*): 1 when the interview carries the theme, 0 when it doesn't. The themes are the Insights page's current ones for its default view (finished interviews, no AI users). A [diary study](/studies/diary-studies) adds the `entry_number` and `participant_key` columns after the question, theme and quota columns, before the metadata columns. A [study in waves](/studies/repeated-studies) adds the `wave_key` and `wave_label` columns in the same place.
 
 ### Telling repeated questions apart
 
-Concept tests often repeat the same questions once per stimulus — three concept blocks inside one randomized group, say — so the question text alone can't tell you which concept a column belongs to. The CSV export adds that context to each column header:
+Studies often repeat the same questions once per stimulus — three concept blocks inside one randomized group, say — so the question text alone can't tell you which concept a column belongs to. (A [concept test](/studies/split-tests#concept-tests) built with the template repeats one group instead, and gets a column per question and concept.) The CSV export adds that context to each column header:
 
 - **Group titles** — a question inside a titled group is prefixed with the group's breadcrumb: `3. Concepts › Concept B › How appealing is this?`. Untitled groups add nothing, so name your concept blocks to get labeled columns.
 - **Attached media** — a question with [media attached](/studies/question-media) lists the file names after its text: `1. Take a look at this [concept-b.png]`.
 - **Order shown** — each randomized group gets an extra `<group title> (order shown)` column recording the order that participant actually met its contents in, pipe-separated so it splits cleanly: `Concept B|Concept C|Concept A`. Blocks the participant never reached are left out. An untitled block is named by the first file attached inside it.
+- **Shown** — a group that shows a random few also gets a `(shown)` column per child (`1` reached, `0` not, empty if the participant never reached the group), and a group that shows one gets one column with the child the participant got. See [Question groups](/studies/groups#results).
 
 ## Staying in the loop
 

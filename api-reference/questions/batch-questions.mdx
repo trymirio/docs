@@ -18,7 +18,7 @@ Creates and/or updates questions in a single study in one request. Items **with*
   - `content` — question text; may include `{{Q:...}}` references.
   - `type` — question type (see [List questions](/api-reference/questions/list-questions) for values).
   - `props` — type-specific settings object. On updates it is merged with the existing props, with the same handling of multiple-choice `exclusiveOptions` and `anchoredOptions` as [Update question](/api-reference/questions/update-question#editing-multiple-choice-options) and the same validation of `earlierAnswerChecks` ([checks against earlier answers](/api-reference/questions/update-question#checks-against-earlier-answers)).
-  - `props.aiProbe` — the AI follow-up on Multiple Choice, Rating Scale, NPS, Star Rating, Ranking, Matrix and Text Highlight questions: `{ enabled, maxFollowups, instructions, trigger, triggerValues }`. `maxFollowups` is 1 to 3, or `null` for no limit. `trigger` is `always` or `onValues`. Not available on surveys.
+  - `props.aiProbe` — the AI follow-up on Multiple Choice, Rating Scale, NPS, Star Rating, Ranking, Matrix and Text Highlight questions: `{ enabled, maxFollowups, instructions, trigger, triggerValues }`. `maxFollowups` is 1 to 3 and counts the first "why", so 1 asks once and moves on; `null` means no limit. `trigger` is `always` or `onValues`. Not available on surveys.
   - `interviewer_notes` — private AI guidance.
   - `display_condition_match` — `all` or `any`, as in [Update question](/api-reference/questions/update-question); any other value returns `400`.
   - `assets` — media assets array.

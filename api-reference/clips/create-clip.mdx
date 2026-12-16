@@ -1,0 +1,75 @@
+---
+title: "Create clip"
+api: "POST /studies/{id}/clips"
+description: "Save a few seconds of one participant's recording as a clip"
+---
+
+Saves a [clip](/studies/results-and-insights#clips): a few seconds of one participant's recording, with a title and tags. It shows under its answer in Results and in the Clips view of the study's Reels tab, and can go into a Reel.
+
+For a video or voice answer, give the answer's `message_id` and the participant's words as `quote`, copied exactly from the answer. Versive finds the words in the recording and cuts the clip in the silence around them. You can give `start_seconds` and `end_seconds` instead of a quote. A screen recording or the full interview audio has no word timings, so it needs the seconds. A clip lasts at most 30 seconds.
+
+The clip comes back at once with `file_status` set to `cutting`. Its file is ready a few seconds later: read it with [Get clip](/api-reference/clips/get-clip).
+
+Requires the `studies:write` and `interviews:read` scopes, an editing role on the study with access to its results, and a plan with AI credits. Answer IDs (`message_id`) come from the theme quotes of [Get study insights](/api-reference/insights/get-study-insights) and from the recordings of [Get interview media](/api-reference/interviews/get-interview-media). Screen recording IDs come from Get interview media too.
+
+<ParamField path="id" type="string" required>The study ID.</ParamField>
+<ParamField body="interview_id" type="string" required>The participant's interview. It must belong to this study.</ParamField>
+<ParamField body="source" type="string" default="answer">
+  `answer` (a video or voice answer), `screen` (a screen recording), or `session` (the full interview audio).
+</ParamField>
+<ParamField body="message_id" type="string">The answer to clip. Required when `source` is `answer`.</ParamField>
+<ParamField body="recording_id" type="string">The screen recording to clip. Required when `source` is `screen`.</ParamField>
+<ParamField body="quote" type="string">
+  The participant's words to clip, copied exactly from the answer. At most 1,000 characters. Give a quote or the seconds, not both.
+</ParamField>
+<ParamField body="start_seconds" type="number">Where the clip starts in the recording. Give it with `end_seconds`.</ParamField>
+<ParamField body="end_seconds" type="number">Where the clip ends in the recording.</ParamField>
+<ParamField body="title" type="string">The clip's title, at most 200 characters. Leave it out to use the clip's first words.</ParamField>
+<ParamField body="tags" type="string[]">Up to 20 tags, at most 40 characters each.</ParamField>
+
+### Response
+
+`201` with the clip, in the same shape as one clip of [List clips](/api-reference/clips/list-clips).
+
+Words that aren't in the answer's recording, a clip longer than 30 seconds, or a missing quote or seconds return `400`, with the reason in `detail`. A typed answer or a simulated interview returns `409`. An interview or answer that isn't in this study returns `404`. A user without an editing role on the study, or without access to its results, returns `403`, and so does a plan without AI credits. A quote together with seconds, or only one of the seconds, returns `422`.
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.getversive.com/api/v1/studies/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/clips" \
+  -H "Authorization: Bearer $VERSIVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "interview_id": "5c8e2f1a-7d4b-4e9c-a1f3-6b2d8c4e0a9f",
+    "message_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+    "quote": "I couldn'\''t find the coupon field",
+    "tags": ["pricing"]
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 201
+{
+  "id": "3f6c2a9e-8b1d-4e7a-9c5f-2d4b6a8e0c1f",
+  "study_id": "9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b",
+  "interview_id": "5c8e2f1a-7d4b-4e9c-a1f3-6b2d8c4e0a9f",
+  "participant": "Participant 3",
+  "question_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "question": "What made checkout hard?",
+  "message_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+  "recording_id": "8d2a1c0e-3f4b-4a5c-9d6e-7f8a9b0c1d2e",
+  "media_type": "video",
+  "title": "I couldn't find the coupon field",
+  "tags": ["pricing"],
+  "start_seconds": 12.4,
+  "end_seconds": 15.1,
+  "seconds": 2.7,
+  "caption": "I couldn't find the coupon field",
+  "file_status": "cutting",
+  "clip_url": "https://getversive.com/study/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/clips?clip=3f6c2a9e-8b1d-4e7a-9c5f-2d4b6a8e0c1f",
+  "downloads_allowed": true,
+  "created_at": "2026-12-05T10:00:00.000+00:00",
+  "updated_at": "2026-12-05T10:00:00.000+00:00"
+}
+```
+</ResponseExample>

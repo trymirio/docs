@@ -1,0 +1,91 @@
+---
+title: "Question groups"
+description: "One kind of group with three settings: Loop, Each participant sees, and Layout"
+---
+
+A question group holds questions and other groups. Every group has three settings, in its settings pane in the study builder:
+
+- **Loop** — ask the group's questions once per item: per answer to an earlier Multiple Choice question, or per item of a list.
+- **Each participant sees** — all of the group's children, in order or in random order; a random few of them; or one, picked at random. One makes the group a split test.
+- **Layout** — one question per screen, or all of them on one page.
+
+Groups nest up to three levels: a group, a group inside it, and a group inside that one.
+
+## Adding a group
+
+In the study builder, choose **+** → **Add group**, then a starting point. Each one is an ordinary group with some settings already chosen, and it opens in the settings pane:
+
+| Starting point | What it sets |
+|---|---|
+| **Group** | Questions in order, one per screen. |
+| **Page** | Layout set to **One page**. |
+| **Split test** | **Each participant sees** set to **One, picked at random**, with an even split and **Fill evenly** on. See [Split tests](/studies/split-tests). |
+| **Loop** | Loop set to **A list**. See [Repeating a group](/studies/logic#repeating-a-group-loops). |
+| **Concept test** | Asks for the concepts, the design and the questions, and builds one loop. See [Concept tests](/studies/split-tests#concept-tests). |
+
+## Adding and moving questions
+
+Select a question, group or page, then open **+** at the top of the sidebar. The menu shows where the new item will go. For example, **After Q8 in Pricing** adds it right after question 8, inside the Pricing group. With the welcome, consent or tutorial screen selected, new items go at the start of the study. With nothing selected, or an end message, they go at the end. The sidebar scrolls to show what you added.
+
+New questions stay in the selected question's group or page. In a split test or a group that shows a random few, a new question becomes one more of its options. If the split has its own shares, give the new question a share in the split's settings. To add a question at the end of a specific group or page, use **+** on its header. Questions a page can't hold, such as a Card Sort or a question with an AI follow-up, go right after the page. When a new group or page can't fit inside the current one, the menu shows where it will go instead. For example, a new page goes after the current page.
+
+Drag a question to reorder it within a group or page, or drag it into another group. To move one position at a time, open the row's **⋮** menu and choose **Move up** or **Move down**. These actions keep the item at its current level. Moving a group or page moves all its questions together.
+
+## Each participant sees
+
+A group's children are its questions, the groups inside it, and any randomizer inside it. In a loop, this setting works on the items instead, and the options say items.
+
+| Option | Each participant gets |
+|---|---|
+| **All questions, in order** | Every child, as listed. |
+| **All questions, in random order** | Every child, in their own random order. |
+| **A random few** | The number of children you set, from 2 to one less than the number of children, in random order. |
+| **One, picked at random** | One child, which makes the group a split test: for example a monadic concept test, or an A/B test of two versions. Every child starts with the same share. To change the shares, type a percentage for each, for example 70% and 30%. **Split evenly** puts them back. |
+
+Pinned children always show and keep their place, and they don't count toward the number you set. Which children a participant gets, and in what order, stays the same if they go back or resume.
+
+### Fill evenly
+
+With **Fill evenly** on, the group looks at earlier interviews:
+
+- With **A random few** and **One, picked at random**, it picks the children shown least so far, so each one gets about the same number of participants. A group that shows one follows its split.
+- With **All questions, in random order**, it starts with the child shown first least often, so each one opens the group about as often.
+
+**Fill evenly** starts on for a random few and for one, and off for a random order. It counts completed interviews and interviews started in the last hour. Previews, AI-user (simulated) interviews, screened-out interviews and archived interviews never count. A loop over an answer, and a group inside a loop, can't fill evenly.
+
+## Layout
+
+**Separate screens** asks the group's questions one at a time. **One page** shows them on one screen with one **Next**. See [Several questions on one page](/studies/question-types#several-questions-on-one-page).
+
+## What fits where
+
+Some settings don't fit together. The settings pane turns off an option that doesn't fit and says why. When a change makes a group break a rule, the builder marks the group with the conflict and, where one click can fix it, the fix. **Save Study** refuses the study until every conflict is fixed. The rules:
+
+- A page can't hold groups, and can't show just one of its questions.
+- A loop can't be a page or hold one, and can't hold another loop.
+- A group inside a loop shows all of its children.
+- **A random few** needs 3 or more children.
+- A custom split adds up to 100%.
+- Groups nest up to three levels.
+
+## After the first interview
+
+Once a real participant has sent an answer, what each participant sees and what the group loops over are locked, so every participant gets the same design. A link that was only opened, or an interview you archived, doesn't lock them. The number to show, the split and **Fill evenly** stay editable. In a group that shows one, a child that a participant has reached can't be deleted or moved out. So that group can't be ungrouped, and neither it nor anything that holds it can be deleted. A list item that a participant has reached can't be removed. These two rules count archived interviews too: you can unarchive one, and its answers belong to that child or item. Previews and AI-user interviews lock nothing, so you can switch a design, for example from monadic to sequential monadic, until you launch.
+
+## Logic and groups
+
+A display condition, a check against an earlier answer, or a mention can't read a question in a group that shows one unless the question that reads it is in the same child: participants who see one question may never get the other, as with a randomizer arm. A question in a group that shows a random few can be read, with a warning, because some participants won't have answered it. See [Logic](/studies/logic).
+
+## Results
+
+- **Filter** Results and Insights by a group (**+ Filter** › **Groups**): **saw** keeps the responses that reached a child, **saw first** the ones that met it first in a group in random order, and **didn't see** the ones that never reached it. Each child shows how many responses saw it.
+- The Results table has a column for each group that shows one, with the child each participant got.
+- The **CSV export** follows what each group shows, and in what order. A group in random order adds an `(order shown)` column. A group that shows a random few also adds one `(shown)` column per child: `1` if the participant reached it, `0` if not, and empty if they never reached the group. A group that shows one adds one column, headed by the group's title, with the child the participant got. A loop does the same with its items, with a `(loop order shown)` column.
+
+## Quotas
+
+A group that shows one can be a [quota cell](/studies/quota-cells) variable: its children are the levels, and a child counts once a participant reaches it. A pinned child always shows and is never picked, so it isn't a level. The group can't sit inside a loop, a randomizer arm, or a group that shows a random few, one, or all in random order.
+
+## With the AI study creator, the API and MCP
+
+The AI study creator, the [API](/api-reference/question-groups/create-question-group) and the [MCP server](/mcp/tools#question-groups) use the same settings: `randomize` (`off`, `order`, `some` or `one`), `show_count`, `fill_evenly`, `split` and `layout`. Ask the creator for *"a monadic concept test"*, *"a 70/30 split"*, *"each person sees 6 of the 12"* or *"all on one page"*, and it picks the settings. The API and the MCP server refuse a change that would cause a conflict and return the conflict with its fix.

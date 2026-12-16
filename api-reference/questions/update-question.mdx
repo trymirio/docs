@@ -21,7 +21,7 @@ Updates a question. Only the fields you send change, and `props` is **merged** w
   How the question's display conditions combine: `all` shows it only when every condition is met, `any` when one is. Any other value, or `null`, returns `422`.
 </ParamField>
 <ParamField body="display_order" type="integer">New position.</ParamField>
-<ParamField body="props" type="object">Settings to merge into the existing props. See [Editing multiple-choice options](#editing-multiple-choice-options) for how exclusive and anchored options are kept in sync, [Matrix Allocation not-applicable cells](#matrix-allocation-not-applicable-cells) for `allocationWithMatrix`, [Text Highlight](#text-highlight) for `textHighlight`, and [Checks against earlier answers](#checks-against-earlier-answers) for `number` and `allocation` validation against an earlier answer.</ParamField>
+<ParamField body="props" type="object">Settings to merge into the existing props. See [Editing multiple-choice options](#editing-multiple-choice-options) for how exclusive and anchored options are kept in sync, [Matrix Allocation not-applicable cells](#matrix-allocation-not-applicable-cells) and [Matrix Allocation checks between rows](#matrix-allocation-checks-between-rows) for `allocationWithMatrix`, [Text Highlight](#text-highlight) for `textHighlight`, and [Checks against earlier answers](#checks-against-earlier-answers) for `number` and `allocation` validation against an earlier answer.</ParamField>
 <ParamField body="assets" type="object[]">
   Replaces the media assets array. Keep each asset's stable `url` from [List questions](/api-reference/questions/list-questions).
   `download_url` and `download_url_expires_at` are read-only and are discarded if sent back, here and on the pictures in `props.optionImages`.
@@ -93,6 +93,8 @@ To change which options are exclusive, send the new `exclusiveOptions` list expl
 }
 ```
 
+With `props.includeOther` on, `props.otherLabel` sets the text participants see on the free-text Other option instead of "Other", for example "Something else (please explain)". It's a string of at most 200 characters; a longer one is rejected with `400`. Send `null` or `""` to show "Other" in the participant's language again. Answers, results, and exports still call it Other. Other languages show their own translation of the label, which changes when you [translate the study](/api-reference/studies/translate-study) again; a cleared label shows "Other" in every language at once.
+
 ### Rank top N and long lists
 
 A `ranking` question can ask for the top N options only:
@@ -138,9 +140,9 @@ The earlier question must be a `number` or `allocation` question that comes befo
 
 ### Participant N/A
 
-`number`, `dateInput`, `allocation` and `allocationWithMatrix` questions can offer an N/A answer, exclusive with a value: set `props.showNotApplicable` to `true` and, optionally, `props.notApplicableLabel` to the text participants see (for example `"Unable to assess"`; empty or missing shows `"N/A"`). A Number or Date gets one box; an Allocation one per option; a Matrix Allocation one per row. `showNotApplicable` must be a boolean and `notApplicableLabel` a string, otherwise the request is rejected with `400`.
+`number`, `dateInput`, `allocation` and `allocationWithMatrix` questions can offer an N/A answer, exclusive with a value: set `props.showNotApplicable` to `true` and, optionally, `props.notApplicableLabel` to the text participants see (for example `"Unable to assess"`; empty or missing shows `"N/A"`). A Number or Date gets one box; an Allocation one per option; a Matrix Allocation one per row. An Allocation can instead get one box for the whole question: set `props.notApplicableScope` to `"question"` (`"option"` or missing keeps one per option). `showNotApplicable` must be a boolean, `notApplicableLabel` a string, and `notApplicableScope` on an Allocation `"option"` or `"question"`, otherwise the request is rejected with `400`. Other question types ignore `notApplicableScope`.
 
-Answers store `"N/A"`: the whole answer of a Number or Date, the option's value in an Allocation answer's `allocations`, and every cell of the row in a Matrix Allocation answer. The interview detail and the CSV export show the label for a Number or Date answered N/A. While a Number offers N/A, a branching rule or display condition can test its N/A with `operation` `==` or `!=`, `comparison_value` `"N/A"` and `comparison_value_type` `"string"`.
+Answers store `"N/A"`: the whole answer of a Number or Date, the option's value in an Allocation answer's `allocations` (with one box for the whole question: every option and the answer's `total`), and every cell of the row in a Matrix Allocation answer. The interview detail and the CSV export show the label for a Number or Date answered N/A. While a Number offers N/A, a branching rule or display condition can test its N/A with `operation` `==` or `!=`, `comparison_value` `"N/A"` and `comparison_value_type` `"string"`.
 
 ```json
 {
@@ -163,6 +165,25 @@ Like `exclusiveOptions`, you don't need to resend `naCells` when you edit `optio
     "options": ["Product A", "Product B"],
     "columns": ["2026", "2027"],
     "naCells": [{ "row": "Product B", "column": "2026" }]
+  }
+}
+```
+
+### Matrix Allocation checks between rows
+
+`allocationWithMatrix` questions with `props.hasLimit` set to `false` can compare two rows in every column with `props.rowChecks`, a list of `{"row": ..., "operation": ..., "otherRow": ...}` objects. `operation` is one of `<`, `<=`, `==`, `>=` or `>`. `row` and `otherRow` must exactly match two different entries in `props.options`, otherwise the request is rejected with `400`. Checks that can't all pass together in a column are rejected with `400` too, for example `A < B` with `B < A`, or a strict check when `minPerOption` equals `maxPerOption`. A participant can't continue until every check passes in every column. A check is skipped in a column where either cell is empty, an N/A cell, or in a row answered N/A. While `hasLimit` is `true`, the checks are stored but not applied.
+
+Like `naCells`, you don't need to resend `rowChecks` when you edit `options`: renaming one row keeps its checks, and removing one drops them. A request that renames one row and also adds, removes or renames another can't tell which row became which, so it drops the checks of every row it changed; send `rowChecks` in that request to keep them. Send an empty list to clear all checks.
+
+```json
+{
+  "props": {
+    "options": ["All new first-line starts", "Of these, Ziihera-based starts"],
+    "columns": ["Sept", "Oct"],
+    "hasLimit": false,
+    "rowChecks": [
+      { "row": "Of these, Ziihera-based starts", "operation": "<=", "otherRow": "All new first-line starts" }
+    ]
   }
 }
 ```

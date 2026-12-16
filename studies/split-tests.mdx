@@ -1,42 +1,57 @@
 ---
 title: "Split tests"
-description: "Route participants into weighted study arms and compare variants side by side"
+description: "Show each participant one of several variants and compare the results"
 ---
 
-Split tests let one study show different participants different content — concept A vs. concept B, two message framings, alternative pricing pages — and compare the results side by side. They're built with **randomizers**: an element in the study builder that routes each participant down one of several weighted **arms**.
+A split test shows different participants different content — concept A vs. concept B, two message framings, two prices — so you can compare the results side by side. Build it as a [question group](/studies/groups) set to Randomize **Show one**: each participant gets one of its children.
 
 ## Building a split test
 
-1. In the study builder's add menu, choose **Add randomizer** (alongside *Add question* and *Add group*).
-2. Drag the questions or question groups for each variant into its arm.
-3. Open **Randomizer settings** to name the randomizer, label the arms, and set their weights. A randomizer has 2–12 arms; weights are percentages and must total 100%.
+1. In the study builder, choose **+** → **Add group** → **Split test**. It's a group with **Each participant sees** set to **One, picked at random**, with an even split and **Fill evenly** on.
+2. Put one question or one group per variant inside it.
+3. To give the variants different shares, type each child's percentage in the group's settings. The shares add up to 100%, and **Split evenly** puts them back.
 
-When a participant reaches the randomizer, they're assigned to one arm at random according to the weights, answer only that arm's questions, and then continue with the rest of the study. Everything outside the randomizer is seen by everyone — so shared screeners and intro questions go before it, and shared closing questions after.
+Each participant gets one child, answers its questions, and then continues with the rest of the study. Everything outside the group is seen by everyone, so shared screeners and intro questions go before it, and shared closing questions after. With **Fill evenly** on, each participant goes to the child furthest behind its share, so the variants fill evenly instead of only by chance.
 
-Publishing validates the setup: empty arms, missing labels, or weights that don't add up are flagged in the builder before the study goes live.
+## Concept tests
+
+A concept test shows participants product ideas ("concepts") and asks the same questions about each one. Choose **+** → **Add group** → **Concept test**, then:
+
+1. List the concepts: a name, an optional description, and an optional picture or video for each.
+2. Pick the design.
+3. Write the questions to ask about each concept. `{{loop.label}}` shows the concept's name.
+
+Versive builds one loop that asks its questions for each concept, with **Fill evenly** on:
+
+| Design | Each participant sees | Settings |
+|---|---|---|
+| **Monadic** | One concept | **One, picked at random** |
+| **Sequential monadic** | Every concept, in a random order | **All items, in random order** |
+| **Partial** | Some of the concepts, for example 2 of 5 | **A random few**, with the number you pick |
+
+Each question shows the current concept's picture or video. When the concepts have descriptions, a screen with the concept's name and description comes before its questions. It's all an ordinary group, so you can rename concepts, add or remove them, edit the questions, and change the design until you launch.
 
 ## Showing each participant some of a set of questions
 
-To show each participant, say, 6 of 12 questions, put a set of questions in each arm of a randomizer with equal weights, each set as a question group with randomized order. Versive doesn't draw a random 6 from all 12, so you choose how to make the sets:
-
-- **Fixed sets:** split the 12 questions into two groups of 6. Each question appears once in the study, but questions in the same group always show together.
-- **Mixed sets:** make more groups that overlap, using copies of the questions, with each question in the same number of groups. Four groups of 6 (questions 1–6, 4–9, 7–12, and 10–12 with 1–3) put each question in two groups. Participants see more combinations, but each copy's answers show as a separate question, and every copy counts toward your plan's question limit.
-
-The AI study creator can build either one. Tell it which you want, or it will suggest one.
+To show each participant, say, 6 of 12 questions, put the 12 questions in a group set to **A random few**, with 6 as the number to show, and leave **Fill evenly** on: the questions shown least so far are picked first, so every question is seen about as often. When some questions must show together, put each set in its own group inside it and count the groups instead.
 
 ## Reading split-test results
 
-Every response records which arm the participant entered:
+- **Filter** Results and Insights by the group (**+ Filter** › **Groups**), then **saw** and a variant, to compare variants.
+- The Results table has a column for each group that shows one, with the variant each participant got.
+- The **CSV export** has one column for each group that shows one, naming the variant each participant got. See [Question groups](/studies/groups#results).
+
+## Randomizers
+
+Studies built before split tests became groups may have a **randomizer**: an element in the study builder that routes each participant down one of several weighted **arms**. Randomizers keep working. You can rename one, change its arms and weights in **Randomizer settings**, or remove it, keeping or deleting the arms' content. Quota cells can split by arm. New split tests are groups set to Show one.
 
 - On **Insights**, each randomizer shows in its place among the questions: how many people in the view entered each arm, which questions each arm showed, and which later questions you can compare the arms on. Click an arm to see its people. Questions that only one arm saw carry its name ("Concept: A only"), and their **Break down** doesn't offer that randomizer.
-- **Filter** both Results and Insights by arm (**+ Filter** › **Randomizers**), or break a question down by it on Insights, to compare variants.
+- **Filter** both Results and Insights by arm (**+ Filter** › **Randomizers**), or break a question down by it on Insights.
 - Transcripts label each response with its arm, and the Results table has a column per Randomizer.
 - **CSV exports** include the routing columns, so you can pivot by arm in your own tools.
 
+The [Randomizers endpoints](/api-reference/randomizers/list-randomizers) and the [MCP tools](/mcp/tools#randomizers) `list_randomizers`, `add_randomizer`, `edit_randomizer` and `remove_randomizer` still work on randomizers.
+
 ## Split tests with the AI study creator
 
-You can also ask the AI study creator for a split test directly — *"Create a concept test where 50% of participants see concept A and 50% see concept B"* — and it builds the randomizer, arms, and variant groups for you. To undo a split test without losing the content, ask it to *remove the randomizer but keep the questions*: every arm's content moves back into the study and all participants see it.
-
-## Split tests via the API and MCP
-
-Randomizers are available programmatically too: the [Randomizers endpoints](/api-reference/randomizers/list-randomizers) list, create, update, and remove them, and the [Versive MCP server](/mcp/tools#randomizers) exposes the same operations as `list_randomizers`, `add_randomizer`, `edit_randomizer`, and `remove_randomizer`.
+Ask the AI study creator for a split test directly — *"a monadic concept test of these three concepts"*, *"an A/B test where 70% see price A and 30% see price B"*, or *"each person sees 2 of the 4 concepts"* — and it builds the group with the right settings. To undo a split test without losing the content, ask it to *ungroup the split test*: its content moves back into the study and every participant sees it.

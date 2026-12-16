@@ -1,0 +1,114 @@
+---
+title: "Repeated studies (waves)"
+description: "Run one study again on a schedule, each wave with new people, and compare the waves"
+---
+
+A repeated study runs again and again on a schedule: every month, every 3 months, every few weeks, or on dates you choose. Each run is a *wave*, for example **Wave 2027-Q1**. All waves stay in one study, and Results and Insights can split the answers by wave.
+
+Repeated studies are available to organizations on the Enterprise plan; [talk to sales](https://www.getversive.com/demo?intent=enterprise) to get access.
+
+## Turn it on
+
+Open **Settings → General**. Under **Study format**, choose **Waves** instead of **One response**. Then set the schedule:
+
+| Setting | Options |
+| --- | --- |
+| **Waves open …** | **every month**, **every 3 months**, **every few weeks** (every 1 to 52 weeks), **on dates I choose** (up to 24 dates), or **only when I start them**. |
+| **The first wave opens on …** | The day of the first wave, for every month, every 3 months and every few weeks. The next waves follow from that day. |
+| **A wave opens on each of these dates** | For **on dates I choose**: one wave per date, in order. **Add a date** adds one. |
+| **Each wave opens at …** | A time of day, on the hour, in the time zone shown next to it. The time zone is your browser's when you set the schedule. |
+| **Each wave stays open …** | **until the next wave opens** (or **until I close it** when you start waves yourself), or for 7, 14, 30, 60 or 90 days. A change also moves the close date of the wave that's open now, counted from the day it opened. |
+| **Stop each wave at … responses** | The responses you want in each wave, or empty for no limit. A wave that reaches it stops taking new people. |
+| **Past participants can answer again …** | **in every wave**, or after 30, 60, 90, 180 or 365 days. See [Who answers each wave](#who-answers-each-wave). |
+
+Under the schedule, a line lists the next three dates a wave opens on.
+
+The first time you choose **Waves**, the schedule starts at every 3 months from today, at 9am, open until the next wave opens, with no target. Going back to **One response** keeps the schedule, so choosing **Waves** again brings it back.
+
+**Study format** shows in Enterprise organizations. A study that already runs in waves shows it in any organization, so it can go back to one response. A study that already has responses can't turn waves on, because those responses would sit outside every wave. Once a wave has responses, the format can't change to or from waves. In both cases, duplicate the study instead. A study with a Prolific or Respondent panel can't run in waves, because a panel recruits for one round only: delete the study's panels first, or use another study. For the same reason, a study in waves can't recruit a panel in the **Recruit** tab.
+
+## When each wave opens and closes
+
+- Only one wave is open at a time. Versive checks the schedule every 15 minutes, so a wave opens and closes within 15 minutes of its time.
+- A wave opens at its date and time. If the previous wave is still open then, it closes first.
+- Every 3 months from January 5 opens waves on January 5, April 5, July 5 and October 5. Every month from the 31st opens in a shorter month on its last day.
+- The opening time stays the same local time when the clocks change.
+- A wave closes when its days are over, when it reaches its target, or when you close it.
+- If several dates passed while Versive couldn't open a wave, only the latest one opens. Missed waves aren't made up.
+- With **only when I start them**, nothing opens on its own. A wave closes when its days are over, or when you close it. At its target it stays open and turns new people away, until you close it or raise its target.
+- An interview that started in a wave counts in its own wave, even when it finishes after the wave closes. [What participants see](#what-participants-see) says how each link continues it.
+
+Each wave gets a key and a label. Every 3 months gives keys such as `2027-Q1` (labels such as **Wave 2027-Q1**), every month gives `2027-03`, and the other schedules give `wave-3` (**Wave 3**). The quarter and the month are those of the wave's date in the schedule's time zone.
+
+## The Waves panel
+
+A study in waves has a **Waves** tab under **Launch**. It lists the next wave the schedule opens as **Planned**, then every wave with its status (**Open** or **Closed**), its dates, and its responses, for example **12 of 50**. A line above the list says whether a wave is open and when the next one opens.
+
+People who can edit the study can also:
+
+- **Start next wave** — opens the next wave right away, before its date. It takes the place of the wave planned for that date, with its name (such as `2027-Q1`), and the schedule goes on from the date after it.
+- **Close wave** — the study link stops taking new people. Interviews in progress can still finish and count in this wave. Nothing opens until the next wave.
+- **Edit a wave** — its **Label** (up to 80 characters), its own **Target**, **Notes**, and **Pilot wave**, which leaves the wave out when Insights compares waves.
+
+## Emails to the study owners
+
+The study's owners get an email when a wave opens, and when it closes:
+
+- **A wave opens** — *Wave 2027-Q2 is open in Customer benchmark*. It shows the wave's target and the AI credits left (on a survey with its own limit, the survey responses left), and **Send invites** opens **Launch**.
+- **A wave closes** — it says why (the next wave opened, its days are over, it reached its target, or someone closed it) and how many completes it has. **See the responses** opens Results filtered to that wave.
+- **A wave reaches its target** while you start waves yourself — the wave stays open and turns new people away. The email says to close the wave or raise its target.
+
+When Versive closes one wave and opens the next at the same time, one email says both. The study's Slack channel for response notifications gets the same messages.
+
+## What participants see
+
+- **While a wave is open** — the study link starts an interview in that wave.
+- **Between waves** — the study link shows *This study is closed for now*. A [participant source](/studies/launch-and-sharing#participant-sources) with a quota redirect URL, or the study's pause URL, takes people there first, as on a paused study.
+- **A full wave** — the study link turns new people away the same way. A participant with an interview in progress in that wave can still continue it.
+- **An interview in progress when its wave closes** — it counts in its own wave when it finishes. A personal link continues it. On the study link, the same browser offers to continue it, also after the next wave opens; **No, start over** starts a new interview in the open wave. With your unique identifier, the link continues it until the next wave opens, and then starts a new interview in that wave.
+
+## Who answers each wave
+
+- **The study link** — anyone with the link can answer each open wave.
+- **The study link with your [unique identifier](/studies/settings#sharing--participants)** — someone who finished a wave starts a new interview in the next wave. Someone with an interview in progress in the open wave continues it.
+- **Personal links** from **Launch → Send** — each link is one response. A link sent before a wave opens is in the wave that is open when the person starts. On a study in waves, **Send** lists your contacts again for each wave, so you can invite them to every wave.
+- **People who finished recently** — with **Past participants can answer again** set to a number of days, someone who finished this study in that time gets *You've already taken part recently* when they start with the unique identifier. **Launch → Send** leaves off a contact who finished in that time through their invite, or through the study link with your unique identifier set to their value (their email, when the identifier is `email`). An identifier value is not a secret: anyone with a participant's value can see whether that participant finished recently. When that must stay private, send personal links.
+
+## Questions on some waves only
+
+A question's display logic can read which wave the interview is. Under **Show when**, choose **Wave**, then *is*, *is not* or *is at least*, and a wave. *Is* and *is not* take **The first wave** or a later wave by its label; *is at least* takes a wave number. For example, show a new question only when the wave *is at least* **Wave 2**. See [Logic](/studies/logic#conditions-on-url-parameters-and-quotas).
+
+To check what each wave shows, open the [preview](/studies/launch-and-sharing#preview-test-it-yourself) and choose a wave in the bar at the top. A preview without a wave, and an [AI simulation](/studies/launch-and-sharing#simulate-ai-test-participants), count as the first wave.
+
+## Changing questions between waves
+
+When you save a study whose open wave or last closed wave has responses, Versive warns you first: if you change the wording or options of a question, you can't compare its answers with earlier waves.
+
+## Quotas and targets
+
+Quotas start again in each wave. The [study quota](/studies/settings#quotas) (**Total completes** or **Per link parameter**), [question quotas](/studies/question-quotas) and [quota cells](/studies/quota-cells) count the open wave's responses only. Between waves they count the last wave. A response that finishes after its wave closed counts in its own wave.
+
+A wave's target counts that wave's completes. Each wave starts with the target from **Settings → General**; edit one wave's target in the **Waves** panel.
+
+## Results
+
+- **Each wave's responses together** — the transcript view's list groups each wave's responses under the wave's label, for example **Wave 2027-Q1**, with the number of the wave's responses that match your filters. Waves come in wave order. AI users have no wave and come last, under **No wave**. Click a wave's title to open or fold it.
+- **Each response's wave** — the table and the open response show the wave's label.
+- **Filtering** — click **Filter** in the view bar, choose **Wave** (under **Response**), then a wave, to see that wave's responses only. The filter works on Insights too.
+- **Insights** — on a card, **Break down** offers **Wave** (under **Response**): one column per wave, in wave order. **Compare** then offers two waves. A **Pilot wave** is left out of the breakdown, and a note names it. Waves aren't randomized groups, so a difference between two waves is an association, never a cause.
+- **The projects list** — **Total** and **Complete** count the current wave, with its label under **Total**. Hover to see every wave's counts and all waves together.
+- **CSV export** — adds the columns `wave_key` and `wave_label`, after the question, theme and quota columns.
+- **Transcripts export** — each response's title names its wave, for example *Response 2 · Wave 2027-Q1*.
+- **Webhooks** — [`interview.completed` and `interview.screened_out`](/api-reference/webhooks) carry `wave_key` and `wave_label`.
+
+## Memory
+
+With [Memory](/studies/ai-interviewer#memory) on, the study's memory learns from every wave, so earlier waves can steer later interviews. **Settings → Memory** and the waves settings say so.
+
+## With the assistant, MCP and the API
+
+- **Settings** — the assistant and [MCP](/mcp/tools) can make a study run in waves, take it back to one response, and change its schedule. `edit_study_settings` takes `study_format` (`waves`, `diary` or `single`) and `waves` with `cadence` (`monthly`, `quarterly`, `weeks`, `dates` or `manual`), `first_opens_on`, `every_weeks`, `dates`, `open_time` (for example `09:00`), `time_zone` (for example `Europe/Lisbon`), `open_days`, `target` and `recontact_days`. `0` turns `open_days`, `target` and `recontact_days` off.
+- **The current wave** — `get_study` returns the schedule and `current_wave`: the open wave's number, key, label, dates and target.
+- **Wave conditions** — the assistant and MCP add the **Wave** display condition too.
+- **One wave's responses** — each interview carries `wave_key` and `wave_label`. `list_interviews` takes a `wave` (a wave key), and the [API's](/api-reference/introduction) interview list takes the same `wave` filter.
+- **Counts** — `get_study_stats` adds a waves block: each wave's key, label, status, dates, target and responses by status.
