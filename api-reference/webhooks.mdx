@@ -59,6 +59,10 @@ The HTTP request body contains the event type and the completed interview and st
 The interview payload can include transcript, recording, timing, and metadata fields. Treat the entire request as
 sensitive research data, log only the fields you need, and do not expose the destination publicly.
 
+`interview.recording_url` is a signed link to the interview's recording, or `null` when it has none. The link works
+for 24 hours after Versive sends the event. A retried or replayed delivery carries the same link, so download the file
+when the event arrives rather than storing the link.
+
 `interview.language` is the language the participant took the interview in, by its English name (for example
 `English`, `German`, `Japanese`). If they switched languages during the interview, it is the last one they chose. It
 is the same value as `language` in [Get interview](/api-reference/interviews/get-interview).

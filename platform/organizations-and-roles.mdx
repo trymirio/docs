@@ -17,6 +17,10 @@ Someone who already has a Versive account opens the invitation, logs in with the
 
 If Google sign-in fails, Versive shows a general sign-in error. Retry signing in; if the problem continues, contact support.
 
+## When your session ends
+
+If you're logged out while using Versive, for example after a long time away, Versive asks you to log in again and then takes you back to the page you were on instead of the dashboard. This works for every way of logging in, including the authenticator code step below.
+
 ## Multi-factor authentication
 
 To turn it on, open **Account** from the menu under your name, choose **Configure** under **Multi-Factor Authentication**, scan the QR code with your authenticator app (or type in the setup key shown under it), and enter the code the app shows.
@@ -36,7 +40,7 @@ After that, logging in has two steps. First log in as usual, with a login code b
 | **Admin** | Manage everything except billing (can view it): members, org settings, studies, folders, and the Library. | Yes |
 | **Creator** | Create and manage studies, AI tests, folders, and Library content. No access to org settings, members, or billing. | Yes |
 | **Contributor** | Edit the studies, AI tests, and folders shared with them, as their access setting or their role there allows. Can't create studies, AI tests, or folders. | Yes |
-| **Viewer** | View the studies, AI tests, and folders they have access to, including results and reports. Can never edit, comment, recruit, send invites, simulate responses, generate insights, write reports, or share. | No |
+| **Viewer** | View the studies, AI tests, and folders they have access to, including results. Can never edit, comment, recruit, send invites, simulate responses, generate insights, or share. | No |
 
 Only owners and admins can add, change, or remove members, and only an owner can change or remove another owner.
 
@@ -106,7 +110,7 @@ While it's off:
 - Right-clicking, dragging, and long-pressing don't offer to save uploaded images in the dashboard.
 - The [public API](/api-reference/introduction) and the [MCP server](/mcp/overview) return no links to these files. See [List questions](/api-reference/questions/list-questions), [Get interview media](/api-reference/interviews/get-interview-media), and [Complete asset upload](/api-reference/asset-uploads/complete-asset-upload).
 
-Recordings (including audio and video files imported as interviews), clips, transcripts, the responses CSV, and insights, report, and AI test exports don't change.
+Recordings (including audio and video files imported as interviews), clips, transcripts, the responses CSV, and insights and AI test exports don't change.
 
 The setting removes Versive's ways to download these files. It has limits:
 

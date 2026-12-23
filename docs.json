@@ -54,12 +54,14 @@
               "studies/logic",
               "studies/question-quotas",
               "studies/quota-cells",
+              "studies/variables",
               "studies/groups",
               "studies/split-tests",
               "studies/diary-studies",
               "studies/repeated-studies",
               "studies/tutorial-page",
               "studies/consent-page",
+              "studies/personal-information",
               "studies/ai-interviewer",
               "studies/settings",
               "studies/languages",
@@ -141,6 +143,13 @@
               "api-reference/quotas/update-question-quotas",
               "api-reference/quotas/get-quota-groups",
               "api-reference/quotas/update-quota-groups"
+            ]
+          },
+          {
+            "group": "Variables",
+            "pages": [
+              "api-reference/variables/get-study-variables",
+              "api-reference/variables/update-study-variables"
             ]
           },
           {

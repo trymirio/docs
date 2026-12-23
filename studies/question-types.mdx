@@ -205,7 +205,7 @@ Versive builds the sets for you: each item appears about equally often, and pair
 
 Results show each item's **preference share** (the chance it is picked best if every item were shown at once; all shares add up to 100%), how often it was picked best and worst, and a **best-minus-worst score** (-100 to 100), as a ranked chart and table in Insights. With fewer than 50 complete participants, Insights mark the scores as directional; with too few answers for the model, they rank by the best-minus-worst score. On the Results page, a response's transcript shows every set the participant answered, with their best and worst pick marked, and their own score per item. An answer given on sets that were later replaced, and a translated copy of a transcript, keep the plain answer text instead. The CSV export has the best and worst item of each set and each participant's score per item (times picked best minus times picked worst).
 
-MaxDiff questions are created and set up in the study editor: the AI assistant and MCP can't add one or change its items or sets, but they can edit the question text. AI personas skip them in simulations. Participants can't go back into a MaxDiff question once they leave it, but they can step back between its sets.
+MaxDiff questions are created and set up in the study editor: the AI assistant and MCP can't add one or change its items or sets, but they can edit the question text. Participants can't go back into a MaxDiff question once they leave it, but they can step back between its sets.
 
 ### Tree Test
 
@@ -305,11 +305,16 @@ Send participants to a live website or prototype to complete a task.
 | URL & button text | The site to visit and the button label (default "Visit website"). |
 | Voice recording | Ask participants to think aloud while browsing (on by default). |
 | Embed the site | Show the site inside the study instead of a new tab. Published prototypes from **Figma Make, v0, Lovable, Bolt, Replit, and Framer** are embedded directly — participants use the real app in-page. Other websites open in a secure virtual browser. |
+| Record clicks and scrolls | With **Embed the site** off and no signed launch token. Records the pages participants open on your website from the task, what they click, and how far they scroll. Your website needs Versive's script: the card shows the line to add and a link to test it. See [Recording clicks and scrolls](/sdk/embedding#recording-website-task-clicks-and-scrolls). |
 | Signed launch token | Enterprise plan. For a site behind your own login: Versive signs a short-lived token when a participant starts the task and opens the site with it, in the secure virtual browser (Embed on) or a new tab (Embed off). See [Signed launch tokens](/studies/signed-launch-tokens). |
 
 <Callout icon="info-circle" color="#71717a">
 Paste the *published* prototype link — the `figma.site`, `vercel.app`, `lovable.app`, `bolt.host`, `replit.app`, or `framer.website` URL — not the editor or chat share link. For Figma design prototypes (`figma.com/proto/...`), use the Prototype Task instead. See [Prototype testing](/studies/prototype-testing) for the full setup guide.
 </Callout>
+
+**Clicks and scrolls.** A website in the secure virtual browser records each participant's pages, clicks, and scrolls, with nothing to set up. In a new tab, turn on **Record clicks and scrolls**. Above the task's button, participants read a line that says what is recorded: the pages they visit, what they click, and how far they scroll. On the Results page, each response lists the pages the participant visited, with their clicks in order and how far they scrolled — for example *Clicked the “Shop” link* and *Scrolled to 66%*. On the Insights page, each visited page lists how many people clicked each link, button, or field there, and how far people scrolled on average — for example *Clicked the “Shop” link, 14 of 20*. These numbers count the people whose visit to that page was recorded.
+
+Typed text is never recorded. Directly embedded prototypes, tasks with a signed launch token, studies that [hide personal information](/studies/personal-information), and the **Preview** button record no clicks or scrolls. Public sharing links for a transcript don't show them, and a public Insights link leaves out what fewer than 5 people clicked.
 
 ### Website Link
 

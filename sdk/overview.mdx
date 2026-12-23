@@ -84,4 +84,4 @@ With the script tag, you can embed without writing any JavaScript:
 Embedding is disabled until an organization admin adds your site's domain to the **allowed embed domains** list in Versive settings. Studies only render inside iframes on allow-listed origins. See [Security & domains](/sdk/security).
 </Warning>
 
-Voice and video studies also need microphone/camera permissions delegated to the Versive iframe — the SDK sets `allow="microphone; camera"` on the iframe for you, but your own Content Security Policy and Permissions Policy must not block the Versive origin. Details in [Security & domains](/sdk/security).
+Voice and video studies, and studies that record the screen, also need microphone, camera and screen sharing permissions delegated to the Versive iframe — the SDK sets `allow="microphone; camera; display-capture"` on the iframe for you, but your own Content Security Policy and Permissions Policy must not block the Versive origin. Details in [Security & domains](/sdk/security).

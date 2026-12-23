@@ -1,6 +1,6 @@
 ---
 title: "Embedding studies"
-description: "Modal and inline embeds, zero-code data attributes, and passing context"
+description: "Modal and inline embeds, zero-code data attributes, passing context, and recording Website Task clicks"
 ---
 
 ## Modal vs. inline
@@ -111,3 +111,30 @@ session.on('close', (reason) => {
 ```
 
 The full event list is in the [API reference](/sdk/reference#events).
+
+## Recording Website Task clicks and scrolls
+
+A [Website Task](/studies/question-types#website-task) with **Embed the site in Versive** off opens your website in a new tab. To see what participants click there and how far they scroll, turn on **Record clicks and scrolls** on the task. Then add the line the card shows to every page of your website, before `</head>`:
+
+```html
+<script src="https://getversive.com/embed.js" data-versive-org="your-organization-id"></script>
+```
+
+Copy the line from the card: `data-versive-org` is your organization's id, and Versive keeps only clicks and scrolls sent with the study's organization id. The same script also runs the embeds above.
+
+- The task's button (**Visit website** by default) opens your website with a one-time key at the end of the address. The script removes the key from the address and records until the participant clicks **I’m done**, for 30 minutes at most.
+- Visitors who don't come from the task are never recorded: without a key, the script records nothing.
+- Above the task's button, participants read a line that says what is recorded.
+- A study that [hides personal information](/studies/personal-information) records no clicks or scrolls: **Record clicks and scrolls** shows off and can't be turned on.
+- The script records each page opened, each click with the text of the link or button, and the deepest point the participant scrolled to on each page. A click in a form field is recorded without its text. Typed text, other page text, images, and page titles are never recorded.
+- Recording follows the participant from page to page in that tab, on the site address the task opens. Pages on another domain or subdomain, and pages opened in another tab, aren't recorded.
+
+To check the setup, use the card's **Test it on your website** link. It opens your website with a test key, and a banner says whether recording is set up. Nothing is recorded.
+
+If your site sets a Content Security Policy, allow the Versive address from the script line in `script-src` and `connect-src`:
+
+```
+Content-Security-Policy: script-src https://getversive.com https://www.getversive.com; connect-src https://getversive.com https://www.getversive.com;
+```
+
+With **Embed the site in Versive** on, the secure virtual browser records pages, clicks, and scrolls without the script. The Results page shows each response's pages with their clicks and scroll depth. The Insights page shows, for each page, how many people clicked each link, button, or field, and how far people scrolled on average.

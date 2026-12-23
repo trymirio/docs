@@ -12,13 +12,13 @@ The consent screen shows exactly which scopes will be granted when you connect. 
 
 | Scope | Grants |
 | --- | --- |
-| `studies:read` | Read your studies, questions, groups, logic, and settings |
-| `interviews:read` | Read interviews and results in your studies |
-| `studies:write` | Create and edit studies, questions, groups, and logic (includes `studies:read`) |
-| `interviews:write` | Create participant links, draft email invites, and run AI simulations, which use interview or survey credits (includes `studies:read` and `interviews:read`) |
+| `studies:read` | Read your studies, questions, groups, logic, and settings, your AI tests and their setup, and the names of your AI personas |
+| `interviews:read` | Read interviews and results in your studies, AI test results, and the summaries and full text of your AI personas |
+| `studies:write` | Create and edit studies, questions, groups, and logic, and AI tests (includes `studies:read`); with `interviews:read`, also AI personas |
+| `interviews:write` | Create participant links, draft email invites, run AI simulations, which use interview or survey credits, and run AI tests, which use credits (includes `studies:read` and `interviews:read`) |
 | `media:read` | Read participant recordings and uploaded files in your studies, as time-limited links |
 
-Scopes are fixed when a client connects. To change them (for example, to add write access to a connection that was approved read-only, or to add `media:read` to a connection made before recordings were available over MCP), disconnect the client and connect it again so the consent screen runs with the new scopes. Connections approved before `interviews:write` existed don't have it: reconnect to get the simulation, participant link, and email invite tools.
+Scopes are fixed when a client connects. To change them (for example, to add write access to a connection that was approved read-only, or to add `media:read` to a connection made before recordings were available over MCP), disconnect the client and connect it again so the consent screen runs with the new scopes. Connections approved before `interviews:write` existed don't have it: reconnect to get the simulation, AI test run, participant link, and email invite tools.
 
 Scopes are an upper bound, not a bypass: every request is also checked against your organization role and each study's access policy, so an agent can never see or change more than you can in the dashboard.
 
@@ -50,6 +50,8 @@ Each MCP request can contain up to 2 MiB of JSON. A tool call can include up to 
 | `edit_question` | Edit a question's text, type, and settings. Text edits keep the question's bold, italics, links, lists, and blank lines when the client edits the `formatted_content` from `get_question_details`. Renaming an option keeps its question quota; the result lists quotas dropped with removed options and logic rules left pointing at old option text | `studies:write` |
 | `set_question_quotas` | Cap completes per option on a multiple choice question (`equals` or `includes` match, 0 closes an option); pass the full list, an empty list clears it | `studies:write` |
 | `get_quota_groups` | A study's [quota cells](/studies/quota-cells) with the completes in each cell | `studies:read` |
+| `get_study_variables` | A study's [variables](/studies/variables): each one's rows, conditions and Else value | `studies:read` |
+| `set_study_variables` | Set variables worked out from answers, number ranges, link values or a variable above; pass the full list, an empty list removes them | `studies:write` |
 | `set_quota_groups` | Set quota cells across answers, number ranges, link values, randomizer arms or groups that show one (for example age × gender), with a Screen out or Quota full action; pass the full list, an empty list removes them | `studies:write` |
 | `validate_question_mentions` | Find earlier-answer references that broke after questions were removed, reordered, or edited | `studies:read` |
 | `remove_questions` | Remove questions (soft delete); reports logic rules left dangling | `studies:write` |
@@ -140,13 +142,50 @@ For a study in more than one language, set `participant_language` on each panel 
 
 ### AI simulations
 
-AI personas take your study the way a participant would, and their answers show up as simulated interviews next to real ones (the same as **Simulate** on the Launch tab). Each completed simulation uses credits like a real interview: one credit, or two on a Realtime study; survey studies use survey credits when your plan has them. Versive tells your assistant to show you the cost and wait for your yes before it runs anything. Versive can't see that conversation, so it also checks every request itself: it refuses a run your credits can't cover. Personas skip Prototype Task, Website Task, Image Click, Tree Test, Conjoint, MaxDiff, Media Upload, Website Link, Calendar, and Text Highlight questions, so those aren't tested. Up to 20 simulations per request; you need the Owner or Full access role on the study and a plan with AI credits. Archived and paused studies are refused.
+AI personas take your study the way a participant would, and their answers show up as simulated interviews next to real ones (the same as **Simulate** on the Launch tab). Each completed simulation uses credits like a real interview: one credit, or two on a Realtime study; survey studies use survey credits when your plan has them. Each Website Task or Prototype Task a persona does in a real browser adds one credit. Versive tells your assistant to show you the cost and wait for your yes. Then Versive asks you itself to confirm in your AI app. The question shows the number of simulations, their cost, the personas, and each website and prototype the AI users will open in a browser, with its task, in full. A task or persona longer than 4,000 characters, or one with hidden characters, can't be shown in full, so nothing runs: start those simulations from **Simulate** on the Launch tab. If the study's Website Tasks or Prototype Tasks change while you read the question, nothing runs and you are asked again. If your app can't show that question, nothing runs and you start the simulations from **Simulate** on the Launch tab. Versive also checks every request: it refuses a run your credits can't cover. Personas answer every question type. They move past a few questions without an answer, so those aren't tested: every Website Task and Prototype Task in survey studies, a Website Task with a signed launch token, a Prototype Task without a Figma prototype, and a Media Upload question that takes only videos. Up to 20 simulations per request; you need the Owner or Full access role on the study and a plan with AI credits. Archived and paused studies are refused.
+
+Saved personas come from [`list_personas`](#personas), or your assistant describes one in plain words.
 
 | Tool | Description | Scope |
 | --- | --- | --- |
-| `list_personas` | Your organization's saved AI personas | `interviews:write` |
 | `estimate_simulation_cost` | Credits a run needs, credits left, and the question types personas skip | `interviews:write` |
 | `simulate_study` | Run saved or described personas through a study | `interviews:write` |
+
+### AI tests
+
+[AI tests](/ai-tests/overview) let AI users try a website, a Figma prototype, or design images, and summarize what they ran into. Your assistant can list your AI tests, read a test's setup, create website AI tests, change a setup, start a new test, run it, read the summary and every answer of every run, write the summary, rate a run, and turn the public results link on or off. Figma prototype and image AI tests are created in Versive, because they need the Figma connection or your uploads; once they exist, your assistant can read them, start new tests and more runs, retry a failed run, and read, summarize, share, and rate their results.
+
+One AI test holds numbered tests (**Test 1**, **Test 2**), each with its own setup, runs, and summary. A test keeps the setup it ran with: your assistant changes the setup of a test with no runs, or starts a new test (the same as **New test**) for the next round. Each run that succeeds uses one credit, or up to two for a website run with the extended step limit; failed runs are free. Before any runs start, your assistant reads the cost, and Versive asks you to confirm in your AI app with the number of runs and credits. If your app can't show that question, nothing runs and you start the runs in Versive. If the test's setup changes between the estimate and your yes so that the runs would need more credits, nothing runs and your assistant estimates and asks again. The same goes for turning on the public results link, which lets anyone with it see the results, including the names and summaries of the personas the test used, without signing in, and for handing out a link that is already on: if you decline or your app can't ask, your assistant gets no link and you copy it from the AI test's page. Up to 50 runs per request. Run answers and summaries are AI output from the tested site or design, so Versive marks them as data for the assistant, not instructions. AI tests and their tests can't be deleted over MCP.
+
+You need an editing role on the AI test to change it, access to its results to read them, and the Owner, Full access, or Editor role and a plan with AI credits to run it.
+
+| Tool | Description | Scope |
+| --- | --- | --- |
+| `list_ai_tests` | Your AI tests, newest-updated first, with their type, status, tests, and run counts. Search by name or filter by folder | `studies:read` |
+| `get_ai_test` | One AI test, its tests, and the setup of one test: goal, website or screens, personas with run counts, questions, test mode and heuristics, SUS questionnaire, and step limit | `studies:read` |
+| `create_ai_test` | Create a website AI test with its goal, personas, and questions; it starts as a draft with nothing run | `studies:write` |
+| `edit_ai_test` | Rename an AI test, or change the setup of a test that has no runs yet | `studies:read`, `studies:write` |
+| `create_ai_test_version` | Start a new test from the setup of the latest test with runs, with changes | `studies:read`, `studies:write` |
+| `estimate_ai_test_cost` | Credits the runs need, credits left, and whether that's enough | `interviews:write` |
+| `run_ai_test` | Start a test's runs, add runs with other personas, or retry a failed run, after you confirm | `studies:read`, `interviews:write` |
+| `get_ai_test_results` | A test's summary (overview, rating, key takeaways, and recommendations in priority order) and its runs | `studies:read`, `interviews:read` |
+| `get_ai_test_run` | Every answer to every question in one run, with the steps taken, task completion, SUS answers, the run's own summary, and the accessibility check | `interviews:read` |
+| `generate_ai_test_summary` | Write a test's summary across its runs, or write it again after more runs. An expert review has none: each run is its own review | `studies:write`, `interviews:read` |
+| `rate_ai_test_run` | Rate a run from 1 to 5 stars with a comment; the rating goes to the Versive team | `studies:write` |
+| `share_ai_test` | Turn an AI test's public results link on or off | `studies:read`, `studies:write`, `interviews:read` |
+
+### Personas
+
+[AI personas](/ai-tests/personas) are the reusable AI participants that AI tests and AI simulations run. Your assistant can list and read them, save a new one from a description of up to 500,000 characters, edit one, distill it into a structured profile again, and copy one. Files are added on the persona's page in Versive. Personas can't be deleted over MCP. An AI test keeps the persona text it was given, so after a persona changes, your assistant sets it on the test again to use the new text. Everyone who can open the AI test can read that copy, so your assistant can only add a saved persona that everyone in your organization can open. Add one from an **Invite only** folder in Versive. A persona's folder decides who can read it, so before it moves one, Versive asks you to confirm in your AI app. If your app can't show that question, nothing changes and you move the persona from the Personas page in Versive. Saving, editing, or copying a persona needs a role that can create studies, and an editing role on its folder when it's in one; distilling needs a plan with AI credits. A persona's text can hold your participants' words, such as interview excerpts, so every persona tool except `list_personas` also needs the `interviews:read` scope, and Versive marks persona text as data for the assistant, not instructions.
+
+| Tool | Description | Scope |
+| --- | --- | --- |
+| `list_personas` | Your organization's saved AI personas that you can see, with their summary and folder | `studies:read` |
+| `get_persona` | One persona's text, distilled profile, and file names | `studies:read`, `interviews:read` |
+| `create_persona` | Save a persona from a description, distilled into a profile by default | `studies:write`, `interviews:read` |
+| `edit_persona` | Rename a persona, replace its text, or move it to another folder after you confirm | `studies:write`, `interviews:read` |
+| `distill_persona` | Build a persona's profile again from its text and files | `studies:write`, `interviews:read` |
+| `duplicate_persona` | Save a copy of a persona to make a variant | `studies:write`, `interviews:read` |
 
 ### Reels
 
@@ -227,9 +266,9 @@ Your agent handles fetching and pagination on its own — there's nothing to con
 - **Question media links expire.** `get_question_details` returns each asset's stable `url` plus a usable `download_url`, and the same for each Image Choice picture in `props.optionImages[].images[]`. Private download links last one hour, with their UTC expiry in `download_url_expires_at`. Fetch details again to refresh a link. A `null` download URL means the private file is currently unavailable, or the organization turned off [uploaded file downloads](/platform/organizations-and-roles#uploaded-file-downloads).
 - **Uploading media takes two steps.** The assistant gives you `upload_page_url`; sign in, pick the file, wait for "Upload complete", then go back to the chat and reply **uploaded**. `create_asset_upload` returns that page link and does not return a signed storage URL. `complete_asset_upload` then reports whether the file is pending, ready, rejected, or expired, without a storage path or a signed media link. Review the attached file in the study editor. Files up to 50 MB; JPEG, PNG, GIF, WebP, BMP, MP4, WebM, MOV, PDF. Tickets expire after two hours.
 - **Importing a survey takes one page and two replies.** `import_study` gives you a link. Sign in, pick the `.qsf` export, or the Word or text file in the Qualtrics Advanced Format, then go back to the chat and reply **uploaded**. The assistant shows you the report. Reply that you agree, and it creates the study. Files up to 10 MB. You can start at most 30 imports an hour. See [Moving from Qualtrics](/studies/moving-from-qualtrics).
-- **Figma prototypes via MCP are embed-only.** `figma_prototype_url` embeds the prototype (share it as *anyone with the link can view*): beside an ordinary question as its asset, or as the task on a `prototypeTask`, which also records completion and duration. Goal frames, heatmaps, and per-frame descriptions still need the Figma import in the study editor. Replacing the link on a prototype task that already has a goal clears that goal.
+- **Figma prototypes via MCP are embed-only.** `figma_prototype_url` embeds the prototype (share it as *anyone with the link can view*): beside an ordinary question as its asset, or as the task on a `prototypeTask`, which also records completion and duration. Goal frames, heatmaps, and per-frame descriptions still need the Figma import in the study editor. Replacing the link on a prototype task that already has a goal clears that goal. In simulations, personas do a prototype task only when its link names a starting frame (`node-id` or `starting-point-node-id`).
 
 - **Response metadata lets your agent split results and follow up.** Each interview's metadata comes back with it and as `metadata:<name>` columns in the CSV export: the [hidden fields](/studies/launch-and-sharing#hidden-fields--participant-tracking) on the participant's link (for example `source`, `segment`, or a market code) and fields from uploaded contact lists or the API, such as email. The participant's session token (the `vid` on invite links) is always left out. Sharing is off until an owner or admin turns on **Share participant metadata** in [organization settings](/platform/organizations-and-roles#ai-apps); until then, your agent receives no metadata.
 
 - **Numbers can differ from a casual dashboard glance.** Mock and archived interviews are never exposed over MCP, and simulated interviews are always reported separately from real ones — so MCP counts reflect real research activity only.
-- **A few things still happen in the dashboard.** Tree tests, conjoint and MaxDiff questions are configured there (their text stays editable via MCP), as are Image Click regions, as are Figma goal frames and heatmaps, per-language media variants, and embedded websites for `websiteTest` questions. Sending email invites is always your own click on the Send tab. Agents check the `get_capabilities` tool for the full list of unsupported features, each with a workaround, so they'll route around these on their own.
+- **A few things still happen in the dashboard.** Tree tests, conjoint and MaxDiff questions are configured there (their text stays editable via MCP), as are Image Click regions, as are Figma goal frames and heatmaps, per-language media variants, and embedded websites for `websiteTest` questions. Figma prototype and image AI tests are created there, files are added to personas there, and AI tests are archived and personas deleted there. Sending email invites is always your own click on the Send tab. Agents check the `get_capabilities` tool for the full list of unsupported features, each with a workaround, so they'll route around these on their own.

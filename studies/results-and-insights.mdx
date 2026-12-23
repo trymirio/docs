@@ -1,6 +1,6 @@
 ---
 title: "Results & insights"
-description: "Transcripts, AI analysis, themes, charts, reports, and exports"
+description: "Transcripts, AI analysis, themes, charts, and exports"
 ---
 
 Once responses come in, two tabs on the study page do the heavy lifting: **Results** (individual responses) and **Insights** (AI analysis across all responses).
@@ -10,7 +10,7 @@ Once responses come in, two tabs on the study page do the heavy lifting: **Resul
 Browse responses in two views, picked with **Show** at the top of the page:
 
 - **Transcripts** — a list of interviews with the full conversation transcript alongside. Voice and video interviews include an audio player, video playback, and word-level timestamps.
-- **Table** — one row per response and one column per hidden field and question. The first row sums up each question for the whole view (the most picked answer, the average, the NPS). Click a column's header to sort by it, choose which columns to show from **Columns** (up to 60 questions at a time), and click **Response N** to open its transcript. Email answers are shown here, never on Insights. Screened-out responses are listed only under **Transcripts**.
+- **Table** — one row per response and one column per hidden field, [variable](/studies/variables) and question. The first row sums up each question for the whole view (the most picked answer, the average, the NPS). Click a column's header to sort by it, choose which columns to show from **Columns** (up to 60 questions at a time), and click **Response N** to open its transcript. Email answers are shown here, never on Insights. Screened-out responses are listed only under **Transcripts**.
 
 The view bar at the top works like the one on Insights (see [Filtering](#filtering)), so the same filters and saved views apply on both pages. Use the status menu at its end to show active, archived or screened-out responses.
 
@@ -49,7 +49,7 @@ The Insights tab reads as a report of the whole study:
 - **Per-question insights** — themes, a summary, and sentiment for each open question. Each theme shows how many people it covers ("12 of 40"), and a last **No theme** row counts the people no theme describes. Themes and summaries are written in the study's language; quotes stay in the participant's own words.
 - **Charts** — auto-generated visualizations for quantitative questions (multiple choice, rating scales, NPS, star ratings, numbers), including bar charts and heatmaps for matrix questions.
 - **Statistics** — under each rating, star, NPS, number and allocation card: the 95% confidence interval of the average (or of the NPS), the median and the standard deviation, and a number question's range. Below 30 responses the interval is left out. Bars count people ("16 of 30") up to 100 responses and show shares above that. Charts use the study's brand color. The same numbers appear on shared links and in the PDF.
-- **Break down** — on each choice, rating, NPS, number, matrix rating, ranking and allocation card, pick **Break down** to split the answers by another question, a Randomizer's arms, a hidden field, the wave on a [study in waves](/studies/repeated-studies#results), the response's language, or its quality or fraud rating. The table has a **Total** column and a column per group, each with its base. ▲ or ▼ marks a cell that differs from the rest of the view at 95% confidence; each measure (the answers, the average, the NPS) is corrected for its own tests (Benjamini-Hochberg). Groups under 30 people show counts in grey and are never tested; when every group is that small, the card says so. Click a cell to see those people. The breakdown is kept in the page's URL, so a copied link opens with it.
+- **Break down** — on each choice, rating, NPS, number, matrix rating, ranking and allocation card, pick **Break down** to split the answers by another question, a Randomizer's arms, a hidden field, a [variable](/studies/variables), the wave on a [study in waves](/studies/repeated-studies#results), the response's language, or its quality or fraud rating. The table has a **Total** column and a column per group, each with its base. ▲ or ▼ marks a cell that differs from the rest of the view at 95% confidence; each measure (the answers, the average, the NPS) is corrected for its own tests (Benjamini-Hochberg). Groups under 30 people show counts in grey and are never tested; when every group is that small, the card says so. Click a cell to see those people. The breakdown is kept in the page's URL, so a copied link opens with it.
 - **Compare** — when a card is broken down by a Randomizer, by wave or by your saved views, turn on **Compare** and pick two columns: each group's value and base, the difference with its 95% confidence interval, and whether it holds after the correction. Two arms of the same Randomizer read as an effect ("Higher with B"); any other pair of groups is an association, never a cause. Groups that share people are flagged and not tested.
 - **Custom insights** — at the end of the page, define your own AI analysis prompts ("What pricing objections came up?") and get reusable, reorderable insight views. When you add one while a saved view is open, pick whether it shows only in that view and its share link (marked **Only in this view**) or in every view. Deleting the saved view deletes its own sections.
 
@@ -57,7 +57,7 @@ The Insights tab reads as a report of the whole study:
 
 Every insight is backed by evidence: each theme quote is checked against what the participant actually said. Clicking a quote opens their transcript at that passage, with the quoted words highlighted. When the answer was spoken or filmed, its recording starts near the passage: the moment is estimated from where the words sit in the answer. On a transcript shown in translation, the whole answer is highlighted instead and its recording starts at the beginning; switch to the original language to see the quoted words. A quote the participant never said is left out, and a question says so when some of its quotes couldn't be matched.
 
-The same link opens the passage from a shared Insights page, from a report's quote, and from the API and MCP (each quote's `url`). A report's quote links open the transcript in Versive, so people reading a shared report without access to the study see the login page. Quotes in insights made before passages were added open the quoted message (or the interview) until you update insights.
+The same link opens the passage from a shared Insights page and from the API and MCP (each quote's `url`). Quotes in insights made before passages were added open the quoted message (or the interview) until you update insights.
 
 ### Analysis controls
 
@@ -78,6 +78,7 @@ While a filter is on, the button says what it filters by ("Filtered by Q1, Q3 an
 - **Randomizers** — a [split test](/studies/split-tests)'s arm.
 - **Groups** — the responses that saw a child of a [group](/studies/groups#results) that repeats or picks its children, saw it first, or didn't see it: for example one variant of a split test, or one item of a loop.
 - **Quotas** — the responses in one [quota cell](/studies/quota-cells), such as Women × 18-34.
+- **Variables** — the responses with one or more values of a [variable](/studies/variables), such as Democrats.
 - **Response** — its language, quality rating, fraud rating and finish date, on a [diary study](/studies/diary-studies) its **Diary entry**, and on a [study in waves](/studies/repeated-studies) its **Wave**.
 
 Questions you can't filter by are listed, greyed, under **Can't filter by**.
@@ -134,18 +135,16 @@ When your organization's [data retention](/platform/folders-and-permissions#inte
 
 Ask the Assistant, for example *"Which clips in my checkout study are tagged pricing?"* or *"Clip where Participant 3 says the price was too high."* It lists clips, makes a clip from the participant's own words, and links to it. It can't edit or delete a clip. AI apps connected through [MCP](/mcp/overview) can list, make, and open clips, and make a Reel from them (see the [clip tools](/mcp/tools#clips)), and so can the API ([Create a clip](/api-reference/clips/create-clip), [List clips](/api-reference/clips/list-clips)). A clip's file link follows the downloads setting.
 
-## Reports
+## Writing up findings
 
-Build cross-study **reports** (documents or presentations) with an AI chat assistant: pull in findings from multiple studies, add custom analysis, and share the result publicly with a revocable link. Reports track whether their source studies have new data since the report was written.
-
-When you add a study to a report, the report keeps the version of its insights (themes and summary) from the study's latest **Update insights**, so the report's assistant reads that version even after someone updates the study's insights again. The report's sources list shows the date of the version it uses; when a newer one exists, click **Use newest** to move the report to it.
+Ask the Assistant to summarize a study, compare findings across studies, or draft a report from them.
 
 For a short video of a study's findings with clips from your participants, make a [Reel](/studies/reels) on the study's **Reels** tab — from an Insights theme, with the agent, or by hand.
 
 ## Exports
 
 - **PDF** — formatted reports with a cover page, executive summary, custom insights, and per-question pages with charts and data tables. Optimized for large studies (1,000+ responses).
-- **CSV** — raw response data, sanitized for Excel compatibility. Each row starts with the interview's status and progress, whether it's a simulated interview, and its AI summary with the quality and fraud ratings and their reasons. Multi-select multiple choice answers export as one column per option (cell filled when selected, blank when not, plus an *Other* column when free-text entries are enabled) — the same fan-out matrix, ranking, and allocation questions use — so per-option pivots work directly in Excel. An allocation question with **custom options** turned on adds two last columns: *Custom options (total)*, the sum of the values a participant gave to their own options, and *Custom options*, their names and values as text. The two columns are exported only while the setting is on. A study with [quota cells](/studies/quota-cells) adds a `Quota cell: <quota name>` column per quota, naming the participant's cell, and a `quota_outcome` column that reads `quota_full` for responses a **Quota full** action ended. Each AI theme of an open question adds a column after the questions (*Q4. … – theme: Lower cost*): 1 when the interview carries the theme, 0 when it doesn't. The themes are the Insights page's current ones for its default view (finished interviews, no AI users). A [diary study](/studies/diary-studies) adds the `entry_number` and `participant_key` columns after the question, theme and quota columns, before the metadata columns. A [study in waves](/studies/repeated-studies) adds the `wave_key` and `wave_label` columns in the same place.
+- **CSV** — raw response data, sanitized for Excel compatibility. Each row starts with the interview's status and progress, whether it's a simulated interview, and its AI summary with the quality and fraud ratings and their reasons. Multi-select multiple choice answers export as one column per option (cell filled when selected, blank when not, plus an *Other* column when free-text entries are enabled) — the same fan-out matrix, ranking, and allocation questions use — so per-option pivots work directly in Excel. An allocation question with **custom options** turned on adds two last columns: *Custom options (total)*, the sum of the values a participant gave to their own options, and *Custom options*, their names and values as text. The two columns are exported only while the setting is on. A study with [quota cells](/studies/quota-cells) adds a `Quota cell: <quota name>` column per quota, naming the participant's cell, and a `quota_outcome` column that reads `quota_full` for responses a **Quota full** action ended. Each AI theme of an open question adds a column after the questions (*Q4. … – theme: Lower cost*): 1 when the interview carries the theme, 0 when it doesn't. The themes are the Insights page's current ones for its default view (finished interviews, no AI users). A study with [variables](/studies/variables) adds a column per variable, named after it and holding the participant's value, before the metadata columns. A [diary study](/studies/diary-studies) adds the `entry_number` and `participant_key` columns after the question, theme and quota columns, before the metadata columns. A [study in waves](/studies/repeated-studies) adds the `wave_key` and `wave_label` columns in the same place.
 
 ### Telling repeated questions apart
 

@@ -53,6 +53,8 @@ With **Fill evenly** on, the group looks at earlier interviews:
 
 **Fill evenly** starts on for a random few and for one, and off for a random order. It counts completed interviews and interviews started in the last hour. Previews, AI-user (simulated) interviews, screened-out interviews and archived interviews never count. A loop over an answer, and a group inside a loop, can't fill evenly.
 
+**Fill evenly** balances the number of participants per child, not their mix. To give each child of a group that shows one the same mix, use [Fill evenly by cell](/studies/quota-cells#fill-evenly-by-cell) on a quota.
+
 ## Layout
 
 **Separate screens** asks the group's questions one at a time. **One page** shows them on one screen with one **Next**. See [Several questions on one page](/studies/question-types#several-questions-on-one-page).
@@ -84,7 +86,7 @@ A display condition, a check against an earlier answer, or a mention can't read 
 
 ## Quotas
 
-A group that shows one can be a [quota cell](/studies/quota-cells) variable: its children are the levels, and a child counts once a participant reaches it. A pinned child always shows and is never picked, so it isn't a level. The group can't sit inside a loop, a randomizer arm, or a group that shows a random few, one, or all in random order.
+A group that shows one can be a [quota cell](/studies/quota-cells) variable: its children are the levels, and a child counts once a participant reaches it. A pinned child always shows and is never picked, so it isn't a level. The group can't sit inside a loop, a randomizer arm, or a group that shows a random few, one, or all in random order. With [Fill evenly by cell](/studies/quota-cells#fill-evenly-by-cell) on, the group picks the child with the fewest participants in the participant's cell, so every child gets the same mix.
 
 ## With the AI study creator, the API and MCP
 

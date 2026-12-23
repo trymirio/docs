@@ -1,0 +1,69 @@
+---
+title: "Get variables"
+api: "GET /studies/{id}/variables"
+description: "List a study's variables"
+---
+
+Returns every [variable](/studies/variables) of the study, in list order. Each participant's values come back with the interview: see [Get interview](/api-reference/interviews/get-interview).
+
+<ParamField path="id" type="string" required>The study ID.</ParamField>
+
+### Response
+
+<ResponseField name="variables" type="object[]">
+  One entry per variable, in the order Versive reads them:
+
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">The variable ID. Logic rules, quota cells and `{{V:<id>}}` in question text point at it. Send it back to keep the variable when you update the list.</ResponseField>
+    <ResponseField name="name" type="string">The name: letters, digits, `_` and `-`, up to 40 characters. It is the CSV column header and the `{name}` placeholder in redirect URLs.</ResponseField>
+    <ResponseField name="kind" type="string">`category`.</ResponseField>
+    <ResponseField name="rows" type="object[]">
+      Read top to bottom: the first row whose conditions are met gives the value. Each row is `{ value, match, conditions }`. `match` is `all` (every condition is met) or `any` (one is enough). Each condition reads one input:
+
+      - `{ kind: "choice", question_id, op, values }`: a Multiple Choice answer. `op` is `any_of` or `none_of`, `values` are option texts in the study's default language. `earlier_option_texts` may also appear: `{ earlier text: current text }` for options renamed in the study editor, so answers given before the rename still match. A write that leaves it out keeps the stored one.
+      - `{ kind: "range", question_id, min, max }`: a Number, Rating Scale, NPS or Star Rating answer between `min` and `max`, both included. One end can be left out.
+      - `{ kind: "param", param_name, op, values }`: a link parameter. `op` is `any_of`, `none_of` or `is_set` (no `values`). Values match exactly and case-sensitively.
+      - `{ kind: "variable", variable_id, op, values }`: a variable above this one in the list. `op` is `any_of` or `none_of`.
+    </ResponseField>
+    <ResponseField name="else_value" type="string">The value when no row is met. Left out when there is none.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl https://api.getversive.com/api/v1/studies/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/variables \
+  -H "Authorization: Bearer $VERSIVE_API_KEY"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "variables": [
+    {
+      "id": "5d2c8b1a-3e4f-4a6b-9c7d-8e9f0a1b2c3d",
+      "name": "political_group",
+      "kind": "category",
+      "rows": [
+        {
+          "value": "Democrats",
+          "match": "all",
+          "conditions": [
+            { "kind": "choice", "question_id": "3f1c2a9e-8d4b-4c7a-9e21-5b6d7c8e9f01", "op": "any_of", "values": ["Democrat"] }
+          ]
+        },
+        {
+          "value": "Democrats",
+          "match": "all",
+          "conditions": [
+            { "kind": "choice", "question_id": "3f1c2a9e-8d4b-4c7a-9e21-5b6d7c8e9f01", "op": "any_of", "values": ["Independent"] },
+            { "kind": "choice", "question_id": "7c2d4e6f-1a3b-4c5d-8e9f-0a1b2c3d4e5f", "op": "any_of", "values": ["Closer to Democrats"] }
+          ]
+        }
+      ],
+      "else_value": "Other"
+    }
+  ]
+}
+```
+</ResponseExample>

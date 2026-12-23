@@ -19,10 +19,10 @@ If your site sets a CSP, allow the Versive frame:
 Content-Security-Policy: frame-src https://getversive.com https://www.getversive.com;
 ```
 
-For **voice and video studies**, the browser also needs permission to delegate microphone/camera to the iframe. The SDK sets `allow="microphone; camera"` on the iframe automatically, but if you set a `Permissions-Policy` header, include the Versive origin:
+For **voice and video studies**, and studies that **record the participant's screen**, the browser also needs permission to delegate the microphone, camera and screen sharing to the iframe. The SDK sets `allow="microphone; camera; display-capture"` on the iframe automatically, but if you set a `Permissions-Policy` header, include the Versive origin:
 
 ```
-Permissions-Policy: microphone=(self "https://www.getversive.com"), camera=(self "https://www.getversive.com")
+Permissions-Policy: microphone=(self "https://www.getversive.com"), camera=(self "https://www.getversive.com"), display-capture=(self "https://www.getversive.com")
 ```
 
 ## What the SDK does (and doesn't do)
