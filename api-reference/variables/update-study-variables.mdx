@@ -1,0 +1,57 @@
+---
+title: "Update variables"
+api: "PUT /studies/{id}/variables"
+description: "Replace a study's variables"
+---
+
+Replaces every [variable](/studies/variables) of the study. Send the full list you want to keep, in order, with the `id` of each variable you keep; an empty list removes them all.
+
+<ParamField path="id" type="string" required>The study ID.</ParamField>
+
+<ParamField body="variables" type="object[]" required>
+  Up to 30 variables, with unique names. Each takes the fields of [Get variables](/api-reference/variables/get-study-variables):
+
+  <Expandable title="properties">
+    <ParamField body="id" type="string">An existing variable's ID, to keep it (and the logic rules, quota cells and question text that read it). Omit for a new variable.</ParamField>
+    <ParamField body="name" type="string" required>Letters, digits, `_` and `-`, up to 40 characters.</ParamField>
+    <ParamField body="rows" type="object[]" required>
+      1 to 30 rows of `{ value, match, conditions }`, with 1 to 10 conditions a row. A value is at most 100 characters. Option texts must be current options of the question, in the study's default language. A `variable` condition can only read a variable above this one.
+    </ParamField>
+    <ParamField body="else_value" type="string">The value when no row is met. Omit for no value.</ParamField>
+  </Expandable>
+</ParamField>
+
+### Response
+
+The saved variables, same shape as [Get variables](/api-reference/variables/get-study-variables). A new variable gets its `id` here.
+
+Returns `422` when a variable names a question, option or variable the study does not have, or breaks a shape rule, and when the update removes a variable or a value that a logic rule, a quota cell or a question's text reads.
+
+<RequestExample>
+```bash cURL
+curl -X PUT https://api.getversive.com/api/v1/studies/9b2f7c1e-4a4b-4f6e-9a1d-1c2d3e4f5a6b/variables \
+  -H "Authorization: Bearer $VERSIVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "variables": [
+      {
+        "name": "company_size",
+        "rows": [
+          {
+            "value": "SMB",
+            "conditions": [
+              { "kind": "choice", "question_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d", "values": ["1-49", "50-249"] }
+            ]
+          },
+          {
+            "value": "Large",
+            "conditions": [
+              { "kind": "choice", "question_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d", "values": ["5,000+"] }
+            ]
+          }
+        ]
+      }
+    ]
+  }'
+```
+</RequestExample>

@@ -27,11 +27,12 @@ Creates a logic rule. Returns `201`.
 
 For these sources, `row`, `column` and `value` must be the exact labels in the study's default language, and so must a text highlight category. Translated labels don't match.
 
-Two conditions read the interview instead of an answer. They take no `source_question_id`, and any question can branch on them:
+Three conditions read the interview instead of an answer. They take no `source_question_id`, and any question can branch on them:
 
 | Condition | `operation` | `comparison_value` | `comparison_value_type` |
 | --- | --- | --- | --- |
 | URL parameter | `==`, `!=`, `INCLUDES`, `IS_SET` | `{"param": "<name>", "value": "<text>"}` (no `value` for `IS_SET`) | `url_param` |
+| [Variable](/studies/variables) | `==` (is any of), `!=` (is none of) | `{"variable_id": "<variable id>", "values": ["<value>", ...]}` | `variable` |
 | Quota state | `==` | `{"scope": "study", "value": "full"}`, `{"scope": "url_param", "bucket": "<param value>", "value": "open"}` or `{"scope": "question_option", "question_id": "<question id>", "bucket": "<option>", "value": "full"}` | `quota` |
 
 The source must come before the target, outside any randomized group or Randomizer arm that could reverse that order or skip it. Rules that break these constraints are rejected with a `400` that says why.
@@ -39,12 +40,12 @@ The source must come before the target, outside any randomized group or Randomiz
 <ParamField body="study_id" type="string" required>The study.</ParamField>
 <ParamField body="question_id" type="string" required>The question the rule attaches to (must belong to the study): the answered question for a branching rule, the question to show or hide for a display rule.</ParamField>
 <ParamField body="logic_type" type="string" default="branching">`branching` or `display`.</ParamField>
-<ParamField body="source_question_id" type="string">Required for display rules, except on `url_param` and `quota` conditions; not allowed on branching rules. The earlier question whose answer is tested.</ParamField>
+<ParamField body="source_question_id" type="string">Required for display rules, except on `url_param`, `quota` and `variable` conditions; not allowed on branching rules. The earlier question whose answer is tested.</ParamField>
 <ParamField body="operation" type="string" required>
   `==`, `!=`, `<`, `<=`, `>`, `>=`, `COUNT_LT`, `INCLUDES`, `NOT_INCLUDES`, `BETWEEN`, `IS_SET`, `IS_NOT_SET`, `ALWAYS`, or `SMART_CONDITION`. (`INCLUDE_RESPONSE_IN_NEXT_QUESTION` is accepted for backwards compatibility but is legacy — use question mentions instead.) Values are case-sensitive and must be sent exactly as listed: `includes`, `Always`, or `=` is rejected with a `422`.
 </ParamField>
 <ParamField body="comparison_value_type" type="string" required>
-  `string`, `int`, `smart_condition`, `url_param`, or `quota`.
+  `string`, `int`, `smart_condition`, `url_param`, `quota`, or `variable`.
 </ParamField>
 <ParamField body="action_type" type="string">
   Required for branching rules: `next_question_id`, `move_to_question_group`, `end_interview`, `redirect_url`, or `screen_out`. Display rules can't have an action (nor `next_question_id`, `next_question_group_id`, `redirect_url`, or `end_interview`).

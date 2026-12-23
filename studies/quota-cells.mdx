@@ -15,6 +15,7 @@ Quota cells work alongside the [study quota](/studies/settings#quotas) and [ques
 | **Number** | A Number, Rating Scale, NPS or Star Rating question | A range, for example 18 to 34. Both ends count, and one end can stay open (35 and over). |
 | **Link parameter** | A [hidden field](/studies/launch-and-sharing#hidden-fields--participant-tracking) on the participant's link | One or more values, matched exactly and case-sensitively. |
 | **Randomizer** | The arm a participant was assigned to | One or more arms. |
+| **Variable** | A saved [variable](/studies/variables), such as a company size worked out from an employee-count question | One or more of the variable's values. A participant is checked once the variable has a value. |
 | **Group** | The child a participant got from a [group that shows one](/studies/groups#quotas), for example the concept of a monadic concept test | One or more children. A child counts once the participant reaches it. A pinned child is never picked, so it can't be a level. |
 
 ## Setting up a quota
@@ -24,7 +25,9 @@ Quota cells work alongside the [study quota](/studies/settings#quotas) and [ques
     Open the study settings, then **Sharing**. **Quota cells** sits below the study quota. Click **Add quota** and give it a name.
   </Step>
   <Step title="Choose what to split by">
-    Use **Split by** to add up to three variables. A Multiple Choice question starts with one level per option, a randomizer with one level per arm, and a group that shows one with one level per child that isn't pinned. To count several options as one level, put them in the same level in **Options in each level**. An option set to **Not in a cell** is never capped. Ranges and link values start with one empty level to fill in.
+    Use **Split by** to add up to three variables. A Multiple Choice question starts with one level per option, a randomizer with one level per arm, and a group that shows one with one level per child that isn't pinned. To count several options as one level, put them in the same level in **Options in each level**. An option set to **Not in a cell** is never capped. Ranges and link values start with one empty level to fill in. Each link parameter is its own variable, so a quota can split by two of them.
+
+    A link parameter also has **Require a matching value**. Off (the default), a link whose value is in none of the levels, or that has no value, gets in and is in no cell, so it is never capped. On, that link is turned away when it opens the study, with the quota's action.
   </Step>
   <Step title="Enter the limits">
     Every combination of levels is a cell. Type a number of completes in each cell you want to cap. A blank cell has no cap, and 0 closes the cell. To work in percentages, set **Limits as** to **Percent of a total** and enter the total: each cell shows the number of completes its percent gives. A percent above 0 always allows at least 1 complete. A quota can have up to 50 cells, and a study up to 20 quotas.
@@ -42,10 +45,49 @@ Quota cells work alongside the [study quota](/studies/settings#quotas) and [ques
 - **Age × gender**: split by *What is your gender?* and *How old are you?* with ranges 18-34 and 35+. Six cells, each with its own share of the total.
 - **One cap across several options**: split by *Which platforms do you use?* with one level holding Instagram, WhatsApp and Facebook, and a limit of 50. On a multi-select question, choose **Picked any option of a level** so a participant who picks two of them still counts once.
 - **The same mix in every arm**: split by gender and by the randomizer, and give each arm the same limits, so each ad reaches the same number of women and men.
+- **The same mix in every child of a split test**: split by gender and by a group that shows one, and turn on **Fill evenly by cell**. See below.
+
+## Fill evenly by cell
+
+A [split test](/studies/split-tests) with **Fill evenly** gives each child about the same number of participants, but not the same mix. Ad A can get mostly women and Ad B mostly men. **Fill evenly by cell** gives every child the same mix of the quota's other variables, for example 50 women and 50 men per ad.
+
+<Steps>
+  <Step title="Split by the group and something else">
+    Add a quota that splits by a group that shows one and by at least one other variable, such as *What is your gender?* or a link parameter.
+  </Step>
+  <Step title="Turn on Fill evenly by cell">
+    The switch sits under the group variable's levels. Every child the group can pick needs a level, and the group can't hold a question this quota reads. A group can have only one quota with the switch on.
+  </Step>
+  <Step title="Set the limits per child">
+    Type the number of completes you want per child in **Completes per child**, then click **Set cell limits**. Versive splits that number evenly across each child's cells and replaces the limits in the grid. With gender (2 levels) and age (2 levels), 100 per ad gives 25 per cell. When the number doesn't divide evenly, the first cells get one more.
+  </Step>
+</Steps>
+
+How the pick works:
+
+- The group waits to pick until Versive knows the participant's cell on the quota's other variables. Put the questions the quota reads before the group: a question inside the group or after it can't be saved with the switch on, and a later move that puts one there is refused.
+- It then picks the child with the fewest participants in that cell, following the group's split. It counts completed interviews and interviews picked for the same cell in the last hour.
+- A child with a 0% share is never picked, also when every other child's cell is full.
+- A quota that fills a group evenly by cell can't also split by a [variable](/studies/variables). Split it by the questions the variable reads instead.
+- A child whose cell is full is skipped. When the cell is full in every child, the quota's action runs and nothing is picked.
+- When a quota reads only link parameters besides the group, the pick happens when the interview starts. A participant whose cell is full in every child is turned away at the study link.
+- A participant whose cell is never known, for example because logic skips the question the quota reads, gets a child by the group's split when they reach the group.
+- The pick is stored once and stays the same if the participant goes back or resumes.
+
+### Quotas on more than one link parameter
+
+A study fielded through three vendors across two audiences shares links like `?vendor=A&aud=exec`. Pick one of two setups:
+
+- **A cap per vendor and, separately, a cap per audience**: add two quotas. Split the first by the link parameter `vendor`, with levels A, B and C. Split the second by the link parameter `aud`, with levels exec and staff. Each quota counts on its own: a completed `?vendor=A&aud=exec` interview counts toward vendor A and toward exec.
+- **A cap per vendor and audience together**: add one quota and split it by `vendor` and by `aud`. Each of the six cells, such as A × exec, gets its own limit.
+
+Turn on **Require a matching value** on `vendor` to turn away links without a vendor you listed, such as a plain study link or `?vendor=D`. Without it, those links get in and are never capped. Values match exactly and case-sensitively: `?vendor=a` is not `A`.
+
+Both setups are quotas made only of link parameters, so a full cell turns the participant away as soon as they open the link.
 
 ## When a participant is checked
 
-Versive checks a participant after each answer to a question one of the study's quotas reads, once it knows every variable of a cell. A quota on gender and age is first checked after the second of the two answers; answers to questions no quota reads, such as open text, are not checked. When a quota includes a randomizer, every closed-question answer is checked, since the arm can be assigned at any point. A quota made only of link parameters is also checked when the participant opens the study link, like the study quota; a full cell there ends with the quota's action, as below. A participant who goes back and changes an answer is checked again with the new answer. A logic rule that ends the interview keeps the final word: that participant completes the study.
+Versive checks a participant after each answer to a question one of the study's quotas reads, once it knows every variable of a cell. A quota on gender and age is first checked after the second of the two answers; answers to questions no quota reads, such as open text, are not checked. When a quota includes a randomizer, every closed-question answer is checked, since the arm can be assigned at any point. A quota made only of link parameters is also checked when the participant opens the study link, like the study quota; a full cell there ends with the quota's action, as below. **Require a matching value** is checked there too, whatever the quota's other variables. A participant who goes back and changes an answer is checked again with the new answer. A logic rule that ends the interview keeps the final word: that participant completes the study.
 
 ## What participants see
 
@@ -73,6 +115,31 @@ Limits are approximate. A cell is checked when a participant answers, and everyo
 - Filter Results or Insights by the quota (**+ Filter** › **Quotas**) to see the responses in one cell.
 - The CSV export adds a **Quota cell** column per quota, naming the participant's cell, and a `quota_outcome` column that reads `quota_full` for responses a Quota full action ended. With **Picked any option of a level**, a participant whose answer matches two levels is in both cells, and the column names both. Studies without quota cells keep their usual columns.
 
+## The Quotas panel
+
+The Quotas panel shows every quota of the study in one place: the [study quota](/studies/settings#quotas), the [question quotas](/studies/question-quotas) of each question, and each quota with cells. It opens over whichever study tab you are on. To open it, click the quota pill in the study header. A study with question quotas or quota cells but no study quota shows a **Quotas** pill. You can also click **See every quota and its counts** under **Quota** in **Settings › Sharing**. You need access to the study's results to open the panel.
+
+Each quota has its own card, with one row per link value, option or cell:
+
+| Column | Shows |
+| --- | --- |
+| **Limit** | The cap. With **Percent of a total**, the number of completes the percent gives, with the percent next to it. |
+| **Completes** | The completed interviews that count toward the row. |
+| **Need** | The completes still missing to reach the limit. A full row reads **Full**. |
+| **% filled** | Completes as a percent of the limit, with a bar. |
+
+- Question quotas sit under their own heading, in the order of the study editor, each with its question number. Rows follow the order of the question's options.
+- With four quotas or more, a list on the left names every quota with its % filled, and says how many rows of a quota are full. The list marks the card you are looking at. Click a quota in the list to go to its card.
+- Type in the search box above the list to show only the quotas whose name or question text contains your words, or a question's number. **Download CSV** still has every quota.
+- Full rows are red, as in the quota editors.
+- Only rows with a limit show. An option without a quota and a blank cell are left out.
+- A quota with more than one row ends with a **Total** row. When one participant can be in two rows of a quota (an **Includes** quota of a multi-select question, or cells with **Picked any option of a level**), the rows don't add up, so the last row is **Participants** instead: the people the quota counted, each once.
+- The counts follow the same rules as the quotas: completed interviews only. On a [repeated study](/studies/repeated-studies#quotas-and-targets), they are the current wave's, and the panel names the wave.
+- The panel counts again when you come back to its browser tab, and shows the time of the last count.
+- When part of the counts can't load, the panel says so in place of those numbers. It never shows 0 for a count it doesn't have.
+- **Download CSV** saves every quota in one file, with the columns Quota, Row, Limit, Percent, Completes, Need and % filled.
+- Each card links to the place you change it. **Edit question** opens the question in the study editor. **Edit quota cells** and **Edit study quota** open **Settings › Sharing**, for people who can edit the study.
+
 ## Good to know
 
 - Levels match on option text. Renaming an option carries the new text into the levels, and answers given before the rename keep counting in their cell. Removing an option takes it out of its level. When it was the level's only option, the editor marks the level as removed and **Save** is blocked until you remove that level or give it a current option. If you rename another option to the removed option's text instead, that level is deleted with its cells, and the renamed option keeps its own level.
@@ -83,4 +150,5 @@ Limits are approximate. A cell is checked when a participant answers, and everyo
 - Translated answers count toward the same cell as the original option.
 - Duplicating a study copies its quota cells. A quota with a level that still holds a removed option is left out of the copy; the others are copied.
 - Quota cells are checked in every conversation mode, including voice.
-- Manage quota cells with the [API](/api-reference/quotas/update-quota-groups), the MCP server's [`get_quota_groups` and `set_quota_groups`](/mcp/tools) tools, or by asking the Assistant in the study editor.
+- A quota on a [variable](/studies/variables) counts each response with the variable's current definition, so changing the variable while the study is in field moves responses between cells.
+- Manage quota cells with the [API](/api-reference/quotas/update-quota-groups), the MCP server's [`get_quota_groups` and `set_quota_groups`](/mcp/tools) tools, or by asking the Assistant in the study editor. **Fill evenly by cell** is `fill_evenly_by_cell: true` on the group variable.

@@ -38,6 +38,9 @@ Fetches one interview from a study in your organization, however the participant
 <ResponseField name="consent" type="object | null">
   The [consent page](/studies/consent-page) answer, or `null` when the interview has none: `status` (`accepted` or `declined`), `answered_at`, `method` (`checkbox`, `typed_name`, or `simulation` for an AI participant), `statement` (the header and statement shown, in the participant's language), and `signature` (the typed full name). Through MCP, `signature` is left out unless your organization [shares participant metadata with AI apps](/platform/organizations-and-roles#ai-apps).
 </ResponseField>
+<ResponseField name="variables" type="object[] | null">
+  The study's [variables](/studies/variables) in list order, each `{ id, name, value }` with this participant's value. `value` is `null` while the variable has no value, for example when an input question isn't answered yet. Through MCP, a variable that reads a link parameter is left out unless your organization [shares participant metadata with AI apps](/platform/organizations-and-roles#ai-apps). `null` when the variables couldn't be read.
+</ResponseField>
 
 <RequestExample>
 ```bash cURL

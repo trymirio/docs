@@ -19,7 +19,7 @@ Replaces every [quota with cells](/studies/quota-cells) of the study. Send the f
     <ParamField body="limit_mode" type="string" default="count">`count` or `percent`.</ParamField>
     <ParamField body="total" type="integer">Required in `percent` mode.</ParamField>
     <ParamField body="variables" type="object[]" required>
-      One to three variables, each read once per quota. Level names must be different within a variable, a value can only be in one level, and ranges must not overlap. Option texts must be current options of the question, in the study's default language.
+      One to three variables, each read once per quota. Level names must be different within a variable, a value can only be in one level, and ranges must not overlap. Option texts must be current options of the question, in the study's default language. On a `param` variable, `unmatched_param_policy` `reject` turns away, when they open the study link, participants whose link value for that parameter is in no level or missing, with the quota's `action`; `allow` (the default) lets them in, in no cell. Other kinds can't carry it.
     </ParamField>
     <ParamField body="cells" type="object[]">
       `{ levels, limit, percent }` per capped cell; up to 50 cells per quota. In `count` mode every listed cell needs a `limit`, and `limit` 0 closes the cell. In `percent` mode every listed cell needs a `percent` and no `limit`: the server computes the counts.

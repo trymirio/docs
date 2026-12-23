@@ -58,9 +58,14 @@ The builder's **Preview prototype** panel shows exactly what participants will s
 | Voice think-aloud transcript | ✅ | ✅ | ✅ |
 | Completion | ✅ automatic (goal frame) | ✅ self-reported | ✅ self-reported |
 | Screens / pages visited | ✅ | — | ✅ |
-| Clicks | ✅ | — | — |
+| Clicks | ✅ | — | ✅ |
+| Scroll depth | — | — | ✅ |
 
 A directly embedded web app is opaque to Versive — clicks and navigation inside it aren't tracked. For richer capture, turn on **browser-tab screen recording** in the Website Task card to record what participants do, and lean on voice think-aloud plus AI follow-up questions for the "why".
+
+Screen recording needs a browser that can share its screen. Android phones and iPhones before iOS 27 can't, so participants on them skip the screen-sharing step and continue without a recording. Setting **Require device** to **Desktop only** keeps phones out, but a few responses can still arrive without a recording: a participant whose microphone doesn't work continues without one, and so does an older iPad, which counts as a desktop but can't share its screen.
+
+To record clicks and scrolls in your own web app, turn **Embed the site in Versive** off and **Record clicks and scrolls** on, and add Versive's script to the app. See [Recording clicks and scrolls](/sdk/embedding#recording-website-task-clicks-and-scrolls).
 
 ## Troubleshooting
 

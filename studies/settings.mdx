@@ -18,7 +18,8 @@ Study settings live in the settings panel on the study page, organized into tabs
 | Ask participants for consent before they start | Show a [consent page](/studies/consent-page) after the welcome message, where participants tick a box or type their full name. Each response keeps the answer, the time and the statement shown; participants who don't agree are screened out. Off by default. |
 | Display tutorial page to participant before they start | Show a [tutorial page](/studies/tutorial-page) with setup tips, and optional checks such as a microphone test, between the welcome message and the first question. Off by default. |
 | Tell participants they're talking with an AI | Show a note on the welcome page saying the participant talks with an AI, not a person, when the study has AI questions, exploratory questions or AI follow-ups. A voice study whose welcome page already says the participant will talk out loud with an AI interviewer (every voice mode except the standard voice conversation) shows that line in its place. On by default; not shown for surveys. See [the AI interviewer](/studies/ai-interviewer#participants-know-they-talk-with-an-ai). |
-| Record user screens | Desktop only. Choose **Browser tab** or **Full screen** recording permissions. |
+| Hide personal information in answers | Replace the kinds of personal information you check with a label such as `[PHONE]` before the AI interviewer reads an answer and before it is saved. Makes the study text only. Off by default. See [Hide personal information](/studies/personal-information). |
+| Record user screens | Record participants' screens. **Browser tab** records the questions that show an image, a prototype or an embedded website; **Full screen** records every question. Participants whose browser can't share its screen (most phones) continue without a recording. |
 
 ### Advanced settings
 
@@ -37,9 +38,9 @@ Study settings live in the settings panel on the study page, organized into tabs
 | --- | --- |
 | Project status | **Live** (accepting participants) or **Paused**. |
 | Quota | Stop accepting new participants once you have enough completes: a total cap, or a separate cap per link parameter value. See [Quotas](#quotas). |
-| Custom pause URL | Where participants land when the study is paused or full. Supports `{param}` placeholders from URL parameters, including a placeholder as the full URL base. The resolved destination must use `http://` or `https://`. |
-| When a participant is screened out | Send them to the study's screen-out page, or redirect to your own URL (e.g. panel tracking). [Participant sources](/studies/launch-and-sharing#participant-sources) can override the destination per channel. |
-| Unique identifier | The URL parameter name you use to identify participants (e.g. `uid`). Enables per-participant tracking and cross-device resume. Share links as `…/s/{studyId}?uid=12345`. |
+| Custom pause URL | Where participants land when the study is paused or full. Supports `{param}` placeholders from URL parameters, including a placeholder as the full URL base. When a full [quota cell](/studies/quota-cells) sends a participant here, `{name}` placeholders from [variables](/studies/variables) are filled too. The resolved destination must use `http://` or `https://`. |
+| When a participant is screened out | Send them to the study's screen-out page, or redirect to your own URL (e.g. panel tracking). The URL can use `{param}` placeholders and `{name}` placeholders from [variables](/studies/variables). [Participant sources](/studies/launch-and-sharing#participant-sources) can override the destination per channel. |
+| Unique identifier | The URL parameter name you use to identify participants (e.g. `uid`). Enables per-participant tracking and cross-device resume. Share links as `…/s/{studyId}?uid=12345`. Once an interview is completed or screened out, it can't be reopened, not even from another tab or device. |
 
 ## Quotas
 
@@ -74,6 +75,8 @@ Owners and admins can give every new study a starting **Total completes** cap un
   </Step>
 </Steps>
 
+To cap on more than one link parameter, or on combinations, use [Quota cells](/studies/quota-cells#quotas-on-more-than-one-link-parameter).
+
 Matching is exact and case-sensitive: a participant who opens `?group=1` counts toward the `1` row, while `?Group=1` or `?group=01` do not. The parameter is stored as response metadata like any other [hidden field](/studies/launch-and-sharing#hidden-fields--participant-tracking), so you can filter results by it.
 
 **Require a matching value** decides what happens to participants whose link has no value from your list, including the plain study link:
@@ -107,7 +110,7 @@ Caps are approximate. Versive checks the count when a participant arrives and le
 
 ### Tracking progress
 
-The study header shows a quota pill: `Quota 42/100` for a total cap, or the parameter name with combined progress (`Group · 38/60`) with a per-value breakdown on hover. It turns amber when any value is full and red when every value is full. The pill covers the study quota only; question quotas show their own counts in the question editor.
+The study header shows a quota pill: `Quota 42/100` for a total cap, or the parameter name with combined progress (`Group · 38/60`) with a per-value breakdown on hover. It turns amber when any value is full and red when every value is full. The pill covers the study quota only, and shows to people with access to the study's results. Click it to open the [Quotas panel](/studies/quota-cells#the-quotas-panel), which shows every quota of the study, question quotas and quota cells included, one card per quota.
 
 ## Branding
 
@@ -120,13 +123,13 @@ The study header shows a quota pill: `Quota 42/100` for a total cap, or the para
 | Background color | The page behind everything participants see. Leave blank for white. |
 | Hide Versive branding | Removes "Powered by Versive" from the participant experience. Available on eligible plans. |
 
-Each color is a 6-digit hex value like `#18181B`. Every participant screen follows the three colors: the welcome and device check, every question type, the voice screens, and the completion and screen-out messages. Borders, cards and muted text are mixed from the text and background colors. Once Text or Background is set, or an [embed](/sdk/reference#colors) passes its own primary color, text on buttons turns black or white, whichever reads better on the primary color. Otherwise it stays white. Websites and Figma prototypes shown inside a task keep their own look.
+Each color is a 6-digit hex value like `#18181B`. Every participant screen follows the three colors: the welcome and device check, every question type, the voice screens, and the completion and screen-out messages. Borders, cards and muted text are mixed from the text and background colors. Text on buttons is white, and turns black when white would be hard to read on the primary color (below 4.5:1). Once Text or Background is set, or an [embed](/sdk/reference#colors) passes its own primary color, it is black or white, whichever reads better. Websites and Figma prototypes shown inside a task keep their own look.
 
 There is no separate dark mode: for a dark look, pick a dark background and a light text color. On a dark background, your logo gets a light tile behind it so it stays visible.
 
 The **Accessibility check** under the colors follows [WCAG 2.2 level AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). It warns when the text is hard to read on the background (below 4.5:1), or the primary color does not stand out from it (below 3:1), and confirms when both pass. Saving still works.
 
-A study with no text or background color looks exactly as it did before. The study editor's preview shows your colors as you change them: while the **Preview** tab is open, the colors button at the right of the tab row opens the three colors over the preview.
+The study editor's preview shows your colors as you change them: while the **Preview** tab is open, the colors button at the right of the tab row opens the three colors over the preview.
 
 Branding is per study, so what you set here affects this study only. A page that embeds the study with the [embed SDK](/sdk/embedding) can pass its own colors for that embed.
 
@@ -148,6 +151,8 @@ Get notified when an interview completes:
 
 - **Email** — send to one or more addresses.
 - **Slack** — post to a channel in your organization's connected Slack workspace. See [Slack](/connectors/slack).
+
+Screened-out interviews don't send email or Slack notifications. Webhooks can deliver them as a separate `interview.screened_out` event.
 
 To send interview events to your own endpoint, set up [webhooks](/api-reference/webhooks) for the whole organization in **Organization → Connectors → Webhooks**.
 

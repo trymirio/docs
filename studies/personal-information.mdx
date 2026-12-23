@@ -1,0 +1,75 @@
+---
+title: "Hide personal information"
+description: "Replace personal information in participants' typed answers with a label before the AI interviewer reads them and before they are saved"
+---
+
+Versive can check every answer a participant types and hide the personal information in it. A phone number becomes `[PHONE]`, a name becomes `[NAME]`, and so on. The AI interviewer only reads the answer with the labels, and only that version is saved.
+
+It is off by default. You can turn it on for the whole organization or for one study, and you choose which kinds of personal information to hide.
+
+## Kinds you can hide
+
+| Kind | Label in the answer |
+| --- | --- |
+| Email addresses | `[EMAIL]` |
+| Phone numbers | `[PHONE]` |
+| Card numbers | `[CARD]` |
+| ID numbers (identity, passport, policy and account numbers) | `[ID_NUMBER]` |
+| Names of people | `[NAME]` |
+| Home and postal addresses | `[ADDRESS]` |
+
+At least one kind stays chosen. Versive finds personal information with fixed rules and with an AI model. Card numbers need only the rules: a study that hides only card numbers sends no answer to the AI model.
+
+## Turn it on for the organization
+
+Owners and admins open **Organization > Settings > Personal information**:
+
+1. Turn on **Hide personal information in answers**.
+2. Under **Kinds to hide**, check the kinds to hide in every study of the organization.
+
+Turning it on makes every study of the organization text only, without realtime conversation or screen recording. Turning it off again doesn't bring the old conversation mode back: choose it again in each study's settings.
+
+## Turn it on for one study
+
+Anyone who can edit the study opens **Settings → General**:
+
+1. Turn on **Hide personal information in answers**. Every kind is checked.
+2. Uncheck the kinds this study doesn't need to hide.
+3. Select **Save Study**.
+
+The study becomes text only. **Conversation mode** shows **Text only** and can't be changed, and **Record user screens** is off. Turning the setting off keeps the kinds you chose for the next time.
+
+When the organization's setting is on, the study shows it on, with the organization's kinds checked and locked. The study can check more kinds; it hides the organization's kinds and its own.
+
+## What changes in the study
+
+A study that hides personal information is text only:
+
+- No voice or video answers, and no realtime conversation.
+- No screen recording.
+- No **Media Upload** questions. The question type isn't offered, and participants can't upload files to an existing one.
+- No clicks or scrolls recorded on **Website Task** questions. The text of a link or a button can hold a name.
+
+## What participants see
+
+When a participant sends an answer with personal information, the answer isn't sent yet. A note under the question says the answer seems to include personal information, and shows the answer as it will be saved, with the labels. The participant can change the answer and send it again, or select **Send with it hidden**.
+
+The answer is refused, with a note to try again, in two cases:
+
+- The answer has only personal information, so nothing would be left once it is hidden.
+- Versive couldn't check the answer.
+
+Questions that ask for personal information on purpose are hidden without a note: **Email** questions, and **Short Text** questions with the email, phone or postal code format.
+
+The notes show in the participant's language.
+
+## What is checked
+
+Versive checks the text the participant types:
+
+- Answers to text questions and to the AI interviewer.
+- **Other** entries in **Multiple Choice**.
+- Options a participant adds in **Allocation**.
+- Categories and cards a participant writes in **Card Sort**.
+
+Answers a participant edits later are checked again. Answers saved before you turned the setting on stay as they are.

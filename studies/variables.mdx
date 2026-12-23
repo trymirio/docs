@@ -1,0 +1,90 @@
+---
+title: "Variables"
+description: "Define a segment once from answers and link values, then use it in logic, quotas, question text and results"
+---
+
+A variable works out one value for each participant from their answers and link values, for example a company size from an employee-count question, or a political group from two questions. You define it once in the study settings. Then display logic, branching, [quota cells](/studies/quota-cells), question text, redirect URLs and your results all read the same value, so you don't repeat the same conditions in each place. Participants see a value only in a question whose text shows it.
+
+## How a value is worked out
+
+A variable is a name and a list of rows. Each row has a value and one or more conditions. Versive reads the rows from top to bottom, and the first row whose conditions are met gives the value. When no row is met, the value is the **Else** value, or no value when you leave **Else** empty. Two rows with the same value work as *or*: either row gives that value.
+
+A condition reads one of these:
+
+| Condition | Reads | Test |
+| --- | --- | --- |
+| **A Multiple Choice answer** | A Multiple Choice question | *is any of* or *is none of* some of its options. On a multi-select question, *is any of* means the participant picked at least one of them. |
+| **A number or rating answer** | A Number, Rating Scale, NPS or Star Rating question | A range, for example 250 to 999. Both ends count, and one end can stay open. An answer marked N/A is in no range. |
+| **A link parameter (hidden field)** | A [hidden field](/studies/launch-and-sharing#hidden-fields--participant-tracking) on the participant's link | *is any of* or *is none of* some values, matched exactly and case-sensitively, or *has any value*. *Is none of* is met when the link doesn't carry the parameter. |
+| **A variable above this one** | A variable higher in the list | *is any of* or *is none of* some of its values. |
+
+A row's conditions combine with **all conditions are met** (the default) or **any condition is met**.
+
+## Setting up a variable
+
+<Steps>
+  <Step title="Open Variables settings">
+    Open the study settings, then **Variables**, and click **Add variable**.
+  </Step>
+  <Step title="Name it">
+    Give the variable a name such as `company_size`. A name uses letters, digits, `_` and `-`, up to 40 characters, and is unique in the study. The name is the column header in exports and the placeholder in redirect URLs.
+  </Step>
+  <Step title="Add the rows">
+    Type the value of the first row, then pick its conditions with **Add condition**. Use **Add row** for each further value. A value has at most 100 characters.
+  </Step>
+  <Step title="Set the Else value">
+    Type the value for participants no row matches, such as *Other*, or leave **Else** empty for no value.
+  </Step>
+  <Step title="Save the study">
+    Variables save with the study's Save button.
+  </Step>
+</Steps>
+
+A study can have up to 30 variables, a variable up to 30 rows, and a row up to 10 conditions.
+
+## Examples
+
+**Company size** from *How many employees does your company have?*:
+
+| Value | Conditions |
+| --- | --- |
+| SMB | The answer is any of 1-49, 50-249 |
+| Mid-Market | The answer is any of 250-999, 1,000-4,999 |
+| Large | The answer is any of 5,000+ |
+
+**Political group** from *Which best describes your political views?* (Q1) and *Do you lean closer to Democrats or Republicans?* (Q2):
+
+| Value | Conditions |
+| --- | --- |
+| Democrats | Q1 is Democrat |
+| Democrats | All conditions are met: Q1 is Independent, Q2 is Closer to Democrats |
+| Republicans | Q1 is Republican |
+| Republicans | All conditions are met: Q1 is Independent, Q2 is Closer to Republicans |
+| Else: Other | |
+
+A participant who answers Democrat is in *Democrats* right away. A participant who answers Independent has no value until they answer Q2.
+
+## When a value is known
+
+While the interview runs, a condition on a question the participant hasn't answered yet is unknown. A row with an unknown condition decides nothing yet, and while a row above the matching row is still unknown, the variable has no value. A variable never takes its **Else** value while an earlier row can still be met.
+
+When the interview ends, a question the participant never answered counts as a condition that is not met, so the value settles on a row or on **Else**. A participant who goes back and changes an answer gets the value of the new answer.
+
+In a translated interview, conditions match the participant's answer, because answers are saved against the original option texts.
+
+## Where you can use a variable
+
+- **Display logic and branching**: in a rule or a display condition, switch from **Answer** to **Variable**, pick the variable, choose *is any of* or *is none of*, and tick its values. A display condition on a variable goes only on a question after every question the variable reads. A condition on a variable that has no value is not met, and a rule on it doesn't match. See [Conditions on URL parameters and quotas](/studies/logic#conditions-on-url-parameters-and-quotas).
+- **Quota cells**: in **Split by**, pick the variable from **Variables**. Its levels hold the variable's values. Split by a variable and a randomizer to get the same mix in every arm. The quota editor offers saved variables only, so save the study after you add one. See [Quota cells](/studies/quota-cells#what-you-can-split-by).
+- **Question text**: type `@` in the question editor and pick the variable under **Variables** to show its value, for example "As a *Large* company, what is hardest?". The question must come after every question the variable reads. A participant whose variable has no value sees nothing in its place, and the editor preview shows the variable's name.
+- **Redirect URLs**: `{company_size}` is replaced by the participant's value in a **Redirect** logic rule, in a [participant source](/studies/launch-and-sharing#participant-sources)'s redirect URLs, in the study's [screen-out URL](/studies/settings#sharing--participants), and in the pause URL a full quota cell sends participants to. When a link parameter has the same name, the variable wins.
+- **Results and Insights**: the Results table has a column per variable. Filter by a value with **+ Filter** › **Variables**, and pick a variable in **Break down** on a question card. The CSV export adds a column per variable, named after it. See [Results and insights](/studies/results-and-insights#filtering).
+
+## Good to know
+
+- A variable is worked out from the current definition every time it's read. Changing a variable while a study is in field changes the values of earlier responses too, and the quota counts that read it.
+- Renaming an option carries the new text into the conditions that read it. Removing an option that is a condition's only value blocks **Save** until you change that condition.
+- Deleting a question a variable reads, or changing its type, blocks **Save** until you change the variable. Removing a variable that a logic rule, a quota or a question's text reads blocks **Save** too. The API, the MCP server and the Assistant refuse the same changes with an error that names the variable.
+- Previews and AI simulations get values like real interviews. Simulated participants open the study without link parameters, so a condition on a link parameter is met only with *is none of*.
+- Duplicating a study copies its variables, and the logic rules, quotas and question text that read them point to the copies.
+- Manage variables with the [API](/api-reference/variables/update-study-variables), the MCP server's [`get_study_variables` and `set_study_variables`](/mcp/tools) tools, or by asking the Assistant in the study editor. [Get an interview](/api-reference/interviews/get-interview) returns each variable's value for that participant.
